@@ -27,4 +27,73 @@
   "assertion failed: minutes: missing required argument `secretary`",
 )
 
-// TODO: Test the attendees field more.
+#assert.eq(
+  catch(() => minutes(
+    meeting: "vtm3",
+    attendees: "jag",
+    chair: "jag",
+    secretary: "du",
+  )[]),
+  "assertion failed: minutes: `attendees` must be an array, not string\n  hint: each entry is (name, position) or just a name, e.g. (\"Truls Teknolog\", \"Kårkontakt\") or just \"Truls Teknolog\"",
+)
+
+// TODO: Prefix the attendee errors with `minutes:` instead of `attendance:`.
+#assert.eq(
+  catch(() => minutes(
+    meeting: "vtm3",
+    attendees: (("jag", "Ordförande", (from: [@tmfö]), "extra"),),
+    chair: "jag",
+    secretary: "du",
+  )[]),
+  "assertion failed: attendance: attendee entry has 4 elements, expected at most 3\n  hint: each entry is either just a name, (name, position) or (name, position, (from?: ..., to?: ...)), e.g.\n   - \"Truls Teknolog\" \n   - (\"Truls Teknolog\", \"Kårkontakt\") \n   - (\"Truls Teknolog\", \"Kårkontakt\", (from: [@tmfö]))\n   - (\"Truls Teknolog\", \"Kårkontakt\", (to: [@utskottsrapporter]))\n   - (\"Truls Teknolog\", \"Kårkontakt\", (from: [@tmfö], to: [@utskottsrapporter]))",
+)
+
+#assert.eq(
+  catch(() => minutes(
+    meeting: "vtm3",
+    attendees: (("jag", (when: [@tmfö])),),
+    chair: "jag",
+    secretary: "du",
+  )[]),
+  "assertion failed: attendance: incorrect key `when`",
+)
+
+#assert.eq(
+  catch(() => minutes(
+    meeting: "vtm3",
+    attendees: (("jag", "Ordförande", (when: [@tmfö])),),
+    chair: "jag",
+    secretary: "du",
+  )[]),
+  "assertion failed: attendance: incorrect key `when`",
+)
+
+// TODO: Prefix the chair and secretary errors with `minutes:` instead of `author-signatures:`.
+#assert.eq(
+  catch(() => minutes(
+    meeting: "vtm3",
+    attendees: ("jag",),
+    chair: (namn: "jag"),
+    secretary: "du",
+  )[]),
+  "assertion failed: author-signatures: missing required key `name`\n  hint: each author dict needs at least `name`, e.g. (name: \"Truls Teknolog\", position: \"Gammal och dryg\") -- `position`, `message`, and `signature` are optional (but have default values)",
+)
+
+// Every attendee form.
+#let _ = minutes(
+  meeting: "vtm3",
+  attendees: (
+    "Truls Teknolog",
+    ("Trula Teknolog",),
+    ("Råsa Pantern", "Ordförande"),
+    ("Nomen Nescio", (from: [@tmfö])),
+    ("J. Doe", "Sekreterare", (from: [@tmfö], to: [@utskottsrapporter])),
+    ("Truls Teknolog den andre", "Kassör", (to: [@utskottsrapporter])),
+  ),
+  chair: (name: "Råsa Pantern", signature: none),
+  secretary: "J. Doe",
+  reviewers: "Truls Teknolog",
+)[
+  = TMFÖ <tmfö>
+  = Utskottsrapporter <utskottsrapporter>
+]
