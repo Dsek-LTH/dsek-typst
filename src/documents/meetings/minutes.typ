@@ -276,8 +276,8 @@
   body
 
   author-signatures(
-    // There are usually 2 reviewers so this puts all signatures on one row.
-    columns: 4,
+    // Keep all the signatures on the same line unless you have a weird number of reviewers.
+    columns: calc.min(reviewers.len(), 4),
     // We have labels in the attendance.
     create-labels: false,
     (
