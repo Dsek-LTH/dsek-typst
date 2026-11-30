@@ -1,3 +1,8 @@
 #import "/src/lib.typ": *
 
-#show: statutes
+#show: strategic-goals.with(
+  summary: "",
+  purpose: "",
+  scope: "",
+  history: ((meeting: "", change: "", who: ""),),
+)
