@@ -3,6 +3,6 @@
 #show: nomination-proposal.with(
   title: "",
   meeting: "",
-  candidates: ("": ""),
+  candidates: (:),
   authors: "Truls Teknolog",
 )
