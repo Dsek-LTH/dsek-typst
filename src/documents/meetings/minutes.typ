@@ -277,7 +277,7 @@
 
   author-signatures(
     // Keep all the signatures on the same line unless you have a weird number of reviewers.
-    columns: calc.min(reviewers.len(), 4),
+    columns: calc.min(2 + reviewers.len(), 4),
     // We have labels in the attendance.
     create-labels: false,
     (
