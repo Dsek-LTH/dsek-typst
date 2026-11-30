@@ -36,8 +36,8 @@
         + "\n  hint: each entry is either just a name, (name, position) or (name, position, (from?: ..., to?: ...)), e.g."
         + "\n   - \"Truls Teknolog\" "
         + "\n   - (\"Truls Teknolog\", \"Kårkontakt\") "
-        + "\n   - (\"Truls Teknolog\", \"Kårkontakt\", (from: [@tmfö]))",
-        + "\n   - (\"Truls Teknolog\", \"Kårkontakt\", (to: [@utskottsrapporter]))",
+        + "\n   - (\"Truls Teknolog\", \"Kårkontakt\", (from: [@tmfö]))"
+        + "\n   - (\"Truls Teknolog\", \"Kårkontakt\", (to: [@utskottsrapporter]))"
         + "\n   - (\"Truls Teknolog\", \"Kårkontakt\", (from: [@tmfö], to: [@utskottsrapporter]))",
     )
   }
@@ -135,7 +135,11 @@
 }
 
 /// Parses the reviewer field which may be an array of reviewers or a single one.
-#let parse-reviewers(reviewers) = if type(reviewers) == array { reviewers } else { (reviewers,) }
+/// Each reviewer is parsed like a presider, so it is either a name or a dictionary.
+#let parse-reviewers(reviewers) = {
+  let reviewers = if type(reviewers) == array { reviewers } else { (reviewers,) }
+  reviewers.map(parse-presider)
+}
 
 /// #set raw(lang: "typst")
 /// Apply with `#show: protokoll.with(..)` or `#show: minutes.with(..)`.
@@ -296,7 +300,7 @@
       ..reviewers.map(reviewer => (
         message: translate("Justeras", "Attested by"),
         signature: reviewer.at("signature", default: none),
-        name: reviewer,
+        name: reviewer.name,
         position: translate("Justerare", "Minute reviewer"),
       ))
     )
