@@ -10,6 +10,7 @@
 #import "meetings/deliberations/consideration.typ": consideration, handling
 #import "meetings/deliberations/motion.typ": motion
 #import "meetings/deliberations/proposal.typ": proposal, proposition
+#import "meetings/deliberations/second-reading.typ": second-reading, andra-läsningen
 
 #import "meetings/agenda.typ": agenda, föredragningslista
 #import "meetings/minutes.typ": minutes, protokoll
