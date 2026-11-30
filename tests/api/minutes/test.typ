@@ -45,7 +45,7 @@
     chair: "jag",
     secretary: "du",
   )[]),
-  "assertion failed: attendance: attendee entry has 4 elements, expected at most 3\n  hint: each entry is either just a name, (name, position) or (name, position, (from?: ..., to?: ...)), e.g.\n   - \"Truls Teknolog\" \n   - (\"Truls Teknolog\", \"Kårkontakt\") \n   - (\"Truls Teknolog\", \"Kårkontakt\", (from: [@tmfö]))\n   - (\"Truls Teknolog\", \"Kårkontakt\", (to: [@utskottsrapporter]))\n   - (\"Truls Teknolog\", \"Kårkontakt\", (from: [@tmfö], to: [@utskottsrapporter]))",
+  "panicked with: attendance: attendee entry has 4 elements, expected 1 to 3\n  hint: each entry is either just a name, (name, position) or (name, position, (from?: ..., to?: ...)), e.g.\n   - \"Truls Teknolog\" \n   - (\"Truls Teknolog\", \"Kårkontakt\") \n   - (\"Truls Teknolog\", \"Kårkontakt\", (from: [@tmfö]))\n   - (\"Truls Teknolog\", \"Kårkontakt\", (to: [@utskottsrapporter]))\n   - (\"Truls Teknolog\", \"Kårkontakt\", (from: [@tmfö], to: [@utskottsrapporter]))",
 )
 
 #assert.eq(
@@ -92,8 +92,25 @@
   ),
   chair: (name: "Råsa Pantern", signature: none),
   secretary: "J. Doe",
-  reviewers: "Truls Teknolog",
+  reviewers: [Truls Teknolog],
 )[
   = TMFÖ <tmfö>
   = Utskottsrapporter <utskottsrapporter>
 ]
+
+// Reviewers can be names, content or dictionaries.
+#let _ = minutes(
+  meeting: "vtm3",
+  attendees: ("Truls Teknolog", "Trula Teknolog"),
+  chair: "Truls Teknolog",
+  secretary: "Trula Teknolog",
+  reviewers: "Truls Teknolog",
+)[]
+
+#let _ = minutes(
+  meeting: "vtm3",
+  attendees: ("Truls Teknolog", "Trula Teknolog"),
+  chair: "Truls Teknolog",
+  secretary: "Trula Teknolog",
+  reviewers: ("Truls Teknolog", [Trula Teknolog], (name: "Råsa Pantern", signature: none)),
+)[]
