@@ -77,7 +77,7 @@
     / #translate("Syfte", "Purpose"): #overview-overrides.at(
         "purpose",
         default: translate(
-          [Verksamhetsplanen är ett sätt för sektionens medlemmar att påverka vad som skall ligga i fokus det nästkommande verksamhetsåret],
+          [Verksamhetsplanen är ett sätt för sektionens medlemmar att påverka vad som skall ligga i fokus det nästkommande verksamhetsåret.],
           [The Plan of Operations is a way for the guild's members to influence the focus of the upcoming operational year.],
         ),
       )
