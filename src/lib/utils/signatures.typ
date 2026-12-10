@@ -14,14 +14,15 @@
   width: auto,
   signature_height: 15mm,
   minimum_width: 40mm,
-) = context {
+) = layout(size => {
   let width = if width == auto {
-    calc.max(
+    let natural-width = calc.max(
       measure(message).width,
-      measure(name).width,
+      measure(box(name)).width,
       measure(position).width,
       minimum_width,
     )
+    calc.min(natural-width, size.width)
   } else {
     width
   }
@@ -31,11 +32,10 @@
   )[
     #message \
     #box(height: signature_height, align(horizon, image)) \
-    #name \
+    #box(width: 100%, name) \
     #position \
   ]
-  h(2em)
-}
+})
 
 // A helper function to load an image.
 #let signature-image = image.with(height: 1fr, fit: "contain")
@@ -73,6 +73,7 @@
     stroke: none,
     columns: columns,
     row-gutter: 2em,
+    column-gutter: 2em,
     ..authors.map(author => {
       let message = author.at("message", default: default-message)
       let position = author.at("position", default: default-position)
@@ -93,7 +94,7 @@
 
       signature(
         message,
-        box(name),
+        name,
         position,
         image: author.at("signature", default: none),
       )
