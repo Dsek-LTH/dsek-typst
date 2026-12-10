@@ -8,7 +8,11 @@ font_directory := "fonts"
 source_directory := "src"
 
 # Build all files and run all tests
-test: compile-source-files build-examples build-documentation
+test: compile-source-files check-signature-wrapping build-examples build-documentation
+
+# Check that long signature fields fit within their columns
+check-signature-wrapping:
+    just compile examples/tests/signature-wrapping.typ -
 
 # Build all examples
 build-examples:
