@@ -216,8 +216,7 @@
 /// - reviewers (array): Optional minute reviewers, shown in the signature block.
 /// - meeting-type (content, auto): The type of meeting, e.g. `"Styrelsemöte"` or `"Studierådsmöte"`.
 ///                                 If set to `auto`, the meeting type is detected from the the `meeting`
-///                                 parameter -- `SXX` gives "Styrelsemöte" and `SRDXX` gives "Studierådsmöte"
-///                                 (where `X` is a digit).
+///                                 parameter.
 /// - attested (bool): Shows "OJUSTERAT"/"UNATTESTED" watermark when `false`.
 /// - lang (str): The language of the document (same format as `text.lang`).
 ///               Only "sv" and "en" are supported.
@@ -260,12 +259,17 @@
 
   let reviewers = parse-reviewers(reviewers)
   let minutes-name = translate("Protokoll", "Meeting minutes")
-  let meeting-time = context format-date(date)
-  let meeting-type = detect-meeting-type(meeting, meeting-type)
+  let meeting-time = if meeting-type == auto and determine-meeting-type(meeting) == "guild" {
+    date.year()
+  } else {
+    context format-date(date)
+  }
+
+  let meeting-title = if meeting-type != auto [#meeting-type #meeting] else { fancy-meeting-title(meeting) }
 
   show terms: minutes-fmt
   show: plain-document.with(
-    title: [#minutes-name #translate("för", "of") #meeting-type #meeting, #meeting-time],
+    title: [#minutes-name #translate("för", "of") #meeting-title, #meeting-time],
     doc-type: minutes-name,
     meeting: meeting,
     lang: lang,

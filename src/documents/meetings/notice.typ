@@ -60,8 +60,7 @@
 ///                                 Either a `date(...)` or a dictionary `(date: date(...), location: [...])`.
 /// - meeting-type (content, auto): The type of meeting, e.g. `"Styrelsemöte"` or `"Studierådsmöte"`.
 ///                           If set to `auto`, the meeting type is detected from the the `meeting`
-///                           parameter -- `SXX` gives "Styrelsemöte" and `SRDXX` gives "Studierådsmöte"
-///                           (where `X` is a digit).
+///                           parameter.
 /// - lang (str): The language of the document (same format as `text.lang`).
 ///               Only "sv" and "en" are supported.
 /// - date (datetime): The date at which the document was written.
@@ -85,11 +84,16 @@
   required(time, "time", fn: "notice", hint: "use the date() helper, e.g. time: date(15, 3, 2026, time: (12, 15))")
 
   let notice-name = translate("Kallelse", "Notice")
-  let meeting-time = context format-date-verbose(time)
-  let meeting-type = detect-meeting-type(meeting, meeting-type)
+  let meeting-time = if meeting-type == auto and determine-meeting-type(meeting) == "guild" {
+    time.year()
+  } else {
+    context format-date-verbose(time)
+  }
+
+  let meeting-title = if meeting-type != auto [#meeting-type #meeting] else { fancy-meeting-title(meeting) }
 
   show: plain-document.with(
-    title: [#notice-name #translate("till", "for") #meeting-type #meeting, #meeting-time],
+    title: [#notice-name #translate("till", "for") #meeting-title, #meeting-time],
     date: date,
     lang: lang,
     meeting: meeting,

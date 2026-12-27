@@ -45,8 +45,7 @@
 /// - time (datetime): Meeting date and time. Use `date()`, e.g. `date(15, 3, 2025, time: (13, 0))`.
 /// - meeting-type (content, auto): The type of meeting, e.g. `"Styrelsemöte"` or `"Studierådsmöte"`.
 ///                                 If set to `auto`, the meeting type is detected from the the `meeting`
-///                                 parameter -- `SXX` gives "Styrelsemöte" and `SRDXX` gives "Studierådsmöte"
-///                                 (where `X` is a digit).
+///                                 parameter.
 /// - authors (array): Signatories. Each signatory dict must have at least the key `name`, optionally `message`, `position` and `signature`.
 /// - lang (str): The language of the document (same format as `text.lang`).
 ///               Only "sv" and "en" are supported.
@@ -67,11 +66,16 @@
   required(meeting, "meeting", fn: "agenda", hint: "short meeting identifier, e.g. meeting: \"HTM1\"")
 
   let agenda-name = translate("Föredragningslista", "Agenda")
-  let meeting-time = context format-date-verbose(time)
-  let meeting-type = detect-meeting-type(meeting, meeting-type)
+  let meeting-time = if meeting-type == auto and determine-meeting-type(meeting) == "guild" {
+    time.year()
+  } else {
+    context format-date-verbose(time)
+  }
+
+  let meeting-title = if meeting-type != auto [#meeting-type #meeting] else { fancy-meeting-title(meeting) }
 
   show: plain-document.with(
-    title: [#agenda-name #translate("för", "for") #meeting-type #meeting, #meeting-time],
+    title: [#agenda-name #translate("för", "for") #meeting-title, #meeting-time],
     date: date,
     lang: lang,
     meeting: meeting,
