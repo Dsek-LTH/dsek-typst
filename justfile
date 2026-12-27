@@ -74,10 +74,13 @@ copy-examples:
 
     package_version=$(sed -n 's|^version = "\(.*\)"$|\1|p' typst.toml)
 
-    for test in tests/examples/*/; do
+    for test in tests/documents/*/example/full/; do
+
+        document_type="$(basename "$(dirname "$(dirname "$test")")")"
+
         sed "s|/src/lib.typ|@preview/dsek:$package_version|g" \
             "$test/test.typ" \
-            > "examples/src/$(basename "$test").typ"
+            > "examples/src/$document_type.typ"
     done
 
 [private]
