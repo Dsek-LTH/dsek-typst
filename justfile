@@ -67,6 +67,7 @@ bless *tests:
 # Update the examples from the tests
 update-examples: copy-examples build-examples
 
+# Copy the examples from the tests to the root examples directory and adjust the imports
 [private]
 copy-examples:
     #!/bin/sh
@@ -83,6 +84,7 @@ copy-examples:
             > "examples/src/$document_type.typ"
     done
 
+# Compile all examples in the root examples directory to a tracked PDFs
 [private]
 build-examples:
     #!/bin/sh
@@ -92,6 +94,7 @@ build-examples:
         just build-example "$file"
     done
 
+# Compile an example in the root examples directory to a tracked PDF
 [private]
 build-example example:
     echo 'Building the {{file_stem(example)}} example...'
