@@ -18,7 +18,9 @@
 /// Detects if a link was produced by `link("https://example.com")` (without adding a body).
 /// This means that the link should be displayed as a number.
 /// This will give a false positive if you pass the same value to the body as the url.
-#let should-link-be-numbered(link) = link.body.text == link.dest
+#let should-link-be-numbered(link) = {
+  link.body.func() == text and link.body.text == link.dest
+}
 
 /// Creates a map from a URL string to a `link` object from a list of `link` objects.
 /// Unless a link has a specific display set, an incrementing number will be used.
