@@ -7,17 +7,23 @@ examples := "examples/src/*.typ"
 font_directory := "fonts"
 source_directory := "src"
 
-# Bless the output of some (or all) tests
-bless *tests:
-    tt update \
-        --font-path '{{font_directory}}' \
-        -- {{tests}}
+# Install the fonts locally for the current user
+install-fonts:
+    fonts/install
+
+# Uninstall the fonts as installed by `install-fonts`
+uninstall-fonts:
+    fonts/install uninstall
 
 # Clean non-tracked output
 clean:
     tt util clean
 
+# Compile check all files and run all tests
+test: compile-source-files compile-documentation tytanic
+
 # Make sure all source files compile
+[private]
 compile-source-files:
     #!/bin/sh
     set -e
@@ -26,39 +32,18 @@ compile-source-files:
         just compile-source-file "$file"
     done
 
-# Install the fonts locally for the current user
-install-fonts:
-    fonts/install
-
-# Build all files and run all tests
-test: compile-source-files compile-documentation tytanic
-
-# Run all tytanic tests
-tytanic:
-    tt run \
-        --font-path '{{font_directory}}'
-
-# Uninstall the fonts as installed by `install-fonts`
-uninstall-fonts:
-    fonts/install uninstall
-
-# Update the examples from the tests
-update-examples: copy-examples build-examples
-
-# Update the documentation
-update-documentation:
-    echo 'Building the {{template_documentation}} documentation...'
-    just compile '{{template_documentation}}'
-
+# Make sure the documentation compiles
 [private]
-build-examples:
-    #!/bin/sh
-    set -e
+compile-documentation:
+    just compile-source-file '{{template_documentation}}'
 
-    for file in {{examples}}; do
-        just build-example "$file"
-    done
+# Make sure a specific source file compiles
+[private]
+compile-source-file file:
+    echo 'Compiling {{file}}...'
+    just compile '{{file}}' -
 
+# Compile a file, with an optional output
 [private]
 compile input output='':
     typst compile \
@@ -66,6 +51,21 @@ compile input output='':
         --font-path '{{font_directory}}' \
         '{{input}}' {{output}} \
         > /dev/null
+
+# Run some (or all) tytanic tests
+tytanic *tests:
+    tt run \
+        --font-path '{{font_directory}}' \
+        -- {{tests}}
+
+# Bless the output of some (or all) tests
+bless *tests:
+    tt update \
+        --font-path '{{font_directory}}' \
+        -- {{tests}}
+
+# Update the examples from the tests
+update-examples: copy-examples build-examples
 
 [private]
 copy-examples:
@@ -84,15 +84,20 @@ copy-examples:
     done
 
 [private]
-compile-documentation:
-    just compile-source-file '{{template_documentation}}'
+build-examples:
+    #!/bin/sh
+    set -e
 
-[private]
-compile-source-file file:
-    echo 'Compiling {{file}}...'
-    just compile '{{file}}' -
+    for file in {{examples}}; do
+        just build-example "$file"
+    done
 
 [private]
 build-example example:
     echo 'Building the {{file_stem(example)}} example...'
     just compile '{{example}}' '{{example_directory / file_stem(example)}}'.pdf
+
+# Update the documentation
+update-documentation:
+    echo 'Building the {{template_documentation}} documentation...'
+    just compile '{{template_documentation}}'
