@@ -64,12 +64,20 @@
     fn: "requirements-profile",
     hint: "the position title, e.g. position: \"Vice ordförande\"",
   )
-  required(
-    requirements,
-    "requirements",
-    fn: "requirements-profile",
-    hint: "array of requirements, e.g. requirements: (\"Ansvarsfull\", \"Stresshanteringsförmåga\", \"Godkänd i B2an\")",
-  )
+
+  // `required` handles `none` and `()` the same way, so we have to bypass it manually
+  // im not a huge fan of this approach, but this will likely be made better once we switch to valkyrie
+  let requirements = if requirements != none {
+    required(
+      requirements,
+      "requirements",
+      fn: "requirements-profile",
+      hint: "array of requirements, e.g. requirements: (\"Ansvarsfull\", \"Stresshanteringsförmåga\", \"Godkänd i B2an\")",
+    )
+    requirements
+  } else {
+    ()
+  }
 
   let req-profile-name = translate("Kravprofil", "Requirements profile")
   let default-start = datetime(day: 1, month: 1, year: year)
@@ -114,11 +122,14 @@
   set heading(numbering: none)
   set par(justify: false)
 
+  let requirements-heading = translate([== Krav], [== Requirements])
+  let merits-heading = if merits.len() > 0 { translate([== Meriterande], [== Merits]) }
+
   table(
     columns: (1fr, 1fr),
     row-gutter: 0.5em,
     stroke: none,
-    translate([== Krav], [== Requirements]), translate([== Meriterande], [== Merits]),
+    requirements-heading, merits-heading,
     [#for r in requirements [- #r]], [#for m in merits [- #m]],
   )
 }
