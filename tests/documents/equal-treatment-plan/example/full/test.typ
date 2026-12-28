@@ -1,9 +1,8 @@
 #import "/src/lib.typ": *
-#import strings: km
 
 #show: likabehandlingsplan.with(
   // title becomes "Likabehandlingsplan för Källarmästeriet 2026"
-  committee: km.name,
+  committee: "Källarmästeriet",
   year: 2026,
 )
 

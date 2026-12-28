@@ -1,5 +1,4 @@
 #import "@preview/dsek:0.1.0": *
-#import strings: aktu
 
 #show: handling.with(
   title: [3.0 flugor i en smäll],
@@ -7,7 +6,7 @@
   authors: (
     // position defaults to "Sektionsmedlem" / "Guild member",
     // message defaults to "Lund, dag som ovan" / "Lund, day as above"
-    (name: "Truls Teknolog", position: aktu.dsportare),
+    (name: "Truls Teknolog", position: "D-sportare"),
     (name: "Trula Teknolog", message: "gaming"),
   ),
 )

@@ -13,7 +13,6 @@
 /// === Example
 /// ```typst
 /// #import "@preview/dsek:0.1.0": *
-/// #import strings: km
 ///
 /// #show: motion.with(
 ///   title: [Uppdatering av Policy för ekonomi],
@@ -21,7 +20,7 @@
 ///   authors: (
 ///     // position defaults to "Sektionsmedlem" / "Guild member",
 ///     // message defaults to "Lund, dag som ovan" / "Lund, day as above"
-///     (name: "Truls Teknolog", position: km.mastare),
+///     (name: "Truls Teknolog", position: "Källarmästare"),
 ///     (name: "Trula Teknolog", message: "För uppdaterad information"),
 ///   ),
 /// )

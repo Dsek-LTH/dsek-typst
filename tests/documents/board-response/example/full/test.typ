@@ -1,5 +1,4 @@
 #import "/src/lib.typ": *
-#import strings: styr
 
 #show: styrelsens-svar.with(
   title: [3.0 flugor i en smäll],
@@ -7,7 +6,7 @@
   authors: (
     // position defaults to "Sektionsmedlem" / "Guild member",
     // message defaults to "Lund, dag som ovan" / "Lund, day as above"
-    (name: "Truls Teknolog", position: styr.ordf),
+    (name: "Truls Teknolog", position: "Ordförande"),
     (name: "Trula Teknolog", message: "För styrelsen"),
   ),
 )
