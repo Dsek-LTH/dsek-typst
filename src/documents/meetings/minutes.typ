@@ -225,22 +225,21 @@
 ) = {
   meeting = z.parse(meeting, z.content(), scope: ("meeting",))
   date = z.parse(date, z.date(), scope: ("date",))
-  _ = z.parse(meeting-type, z.content(optional: true), scope: ("meeting-type",))
-
   chair = z.parse(chair, chair-schema, scope: ("chair",))
   secretary = z.parse(secretary, secretary-schema, scope: ("secretary",))
   reviewers = z.parse(reviewers, reviewers-schema, scope: ("reviewers",))
   attendees = z.parse(attendees, attendees-schema, ctx: z.z-ctx(strict: true), scope: ("attendees",))
-
   attested = z.parse(attested, z.boolean(), scope: ("attested",))
   lang = z.parse(lang, s.lang(), scope: ("lang",))
 
+  z.parse(meeting-type, z.content(optional: true), scope: ("meeting-type",))
+
   set page(background: if not attested { unattested-watermark })
+  show terms: minutes-fmt
 
   let minutes-name = translate("Protokoll", "Meeting minutes")
   let (meeting-title, meeting-time) = apply-meeting-detection(meeting-type, meeting, date)
 
-  show terms: minutes-fmt
   show: plain-document.with(
     title: [#minutes-name #translate("för", "of") #meeting-title, #meeting-time],
     doc-type: minutes-name,
