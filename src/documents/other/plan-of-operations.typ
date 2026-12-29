@@ -1,6 +1,14 @@
 #import "../plain-document.typ": plain-document
 #import "../../lib/_mod.typ": *
 
+#let overrides-schema = z.dictionary((
+  summary: z.content(optional: true),
+  purpose: z.content(optional: true),
+  structure: z.content(optional: true),
+  responsibility: z.content(optional: true),
+  reporting: z.content(optional: true),
+))
+
 /// Creates a plan of operations (verksamhetsplan) document.
 ///
 /// #set raw(lang: "typst")
@@ -40,18 +48,12 @@
   date: datetime.today(),
   body,
 ) = {
-  required-keys(
+  year = z.parse(year, z.integer(), scope: ("year",))
+  overview-overrides = z.parse(
     overview-overrides,
-    (),
-    allowed: (
-      "summary",
-      "purpose",
-      "structure",
-      "responsibility",
-      "reporting",
-    ),
-    fn: "plan-of-operations",
-    hint: "must be one of `summary`, `purpose`, `structure`, `responsibility` or `reporting`",
+    overrides-schema,
+    ctx: z.z-ctx(strict: true, remove-optional-none: true),
+    scope: ("overview-overrides",),
   )
 
   let plan-name = translate("Verksamhetsplan", "Plan of Operations")
