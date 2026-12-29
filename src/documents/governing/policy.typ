@@ -54,13 +54,14 @@
   summary: none,
   purpose: none,
   scope: none,
-  history: (),
+  history: none,
   date: datetime.today(),
   lang: "sv",
   use-cover-page: false,
   body,
 ) = {
-  required(subject, "subject", fn: "policy")
+  subject = z.parse(subject, z.content(), scope: ("subject",))
+  use-cover-page = z.parse(use-cover-page, z.boolean(), scope: ("use-cover-page",))
   let policy-name = "Policy"
 
   governing-document(

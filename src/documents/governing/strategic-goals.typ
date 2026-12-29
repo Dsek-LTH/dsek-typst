@@ -45,7 +45,7 @@
   summary: none,
   purpose: none,
   scope: none,
-  history: (),
+  history: none,
   date: datetime.today(),
   lang: "sv",
   body,

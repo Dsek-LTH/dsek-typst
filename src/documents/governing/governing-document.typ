@@ -1,5 +1,14 @@
 #import "../plain-document.typ": plain-document
 #import "../../lib/_mod.typ": *
+#import "../../lib/_mod.typ": schemas as s
+
+#let history-entry-schema = z.dictionary((
+  meeting: z.content(),
+  change: z.content(),
+  who: z.content(),
+))
+
+#let history-schema = z.array(history-entry-schema, min: 1)
 
 // Since these generally are not edited nor written often, we think it is fine,
 // or even appropriate, for governing documents to be more "function-heavy".
@@ -31,31 +40,17 @@
   summary: none,
   purpose: none,
   scope: none,
-  history: (),
+  history: none,
   date: datetime.today(),
   lang: "sv",
   doc-type: "",
   use-cover-page: false,
   body,
 ) = {
-  required(summary, "summary", fn: "governing-document")
-  required(purpose, "purpose", fn: "governing-document")
-  required(scope, "scope", fn: "governing-document")
-  required(
-    history,
-    "history",
-    fn: "governing-document",
-    hint: "array of (meeting: ..., change: ..., who: ...) dicts, e.g. ((meeting: \"HTM1\", change: \"Uppdaterad enligt proposition\", who: \"Styrelsen genom Truls Teknolog och Trula Teknolog\"),)",
-  )
-  for entry in history {
-    required-keys(
-      entry,
-      ("meeting", "change", "who"),
-      fn: "governing-document (history entry)",
-      hint: "(meeting: \"HTM1\", change: \"Uppdaterad enligt proposition\", who: \"Styrelsen genom Truls Teknolog och Trula Teknolog\")",
-      allowed: ("meeting", "change", "who"),
-    )
-  }
+  summary = z.parse(summary, z.content(), scope: ("summary",))
+  purpose = z.parse(purpose, z.content(), scope: ("purpose",))
+  scope = z.parse(scope, z.content(), scope: ("scope",))
+  history = z.parse(history, history-schema, ctx: z.z-ctx(strict: true), scope: ("history",))
 
   show: plain-document.with(
     title: title,
@@ -66,8 +61,6 @@
     use-cover-page: use-cover-page,
   )
 
-  // TODO: Change "Policy för styrdokument" to reflect the new style.
-  // <policybrott>
   context [= #translate-str("Översikt", "Overview")]
 
   context [
@@ -92,7 +85,6 @@
     depth: 2,
     translate-str("Historik", "Revisions"),
   )
-  // </policybrott>
 
   context table(
     columns: (8em, 1.2fr, auto),
