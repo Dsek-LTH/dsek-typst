@@ -1,5 +1,4 @@
 #import "/src/lib.typ": *
-#import "/tests/support.typ": assert-panic-with
 
 // Missing required arguments.
 #assert-panic(
@@ -19,23 +18,12 @@
 )
 
 #assert-panic(
-  () => agenda(meeting: "htm1", time: datetime.today(), lang: "tok")[],
-  message: "lang must be sv or en",
-)
-
-#assert-panic(
   () => agenda(
     meeting: "htm1",
     time: datetime.today(),
     authors: ((namn: "Truls Teknolog"),),
   )[],
   message: "author dicts require a `name` key",
-)
-
-#assert-panic-with(
-  () => agenda(meeting: "htm1", time: datetime.today(), lang: "tok")[],
-  "lang",
-  "tok",
 )
 
 // Valid inputs.

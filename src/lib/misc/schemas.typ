@@ -1,7 +1,14 @@
 #import "@preview/valkyrie:0.2.2" as z
 #import "../utils/translate.typ": translate
 
-#let lang() = z.choice(("sv", "en"))
+#let lang() = z.string(
+  assertions: (
+    (
+      condition: (self, it) => it in ("sv", "en"),
+      message: (self, it) => "language `" + it + "` is not supported, choose one of `sv` or `en`",
+    ),
+  ),
+)
 
 #let nonempty-content(msg, optional: false) = z.content(
   optional: optional,

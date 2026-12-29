@@ -14,9 +14,6 @@
   title = z.parse(title, z.content(), scope: ("title",))
   meeting = z.parse(meeting, z.content(), scope: ("meeting",))
   authors = z.parse(authors, s.authors(min: 1), scope: ("authors",))
-  lang = z.parse(lang, s.lang(), scope: ("lang",))
-  date = z.parse(date, z.date(), scope: ("date",))
-  doc-type = z.parse(doc-type, z.content(), scope: ("doc-type",))
 
   show: plain-document.with(
     title: [#doc-type: #title],

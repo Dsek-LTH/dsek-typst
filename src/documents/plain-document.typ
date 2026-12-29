@@ -1,3 +1,4 @@
+#import "../lib/_mod.typ": schemas as s
 #import "../lib/_mod.typ": *
 #import "../lib/utils/date.typ": format-date
 
@@ -132,8 +133,12 @@
   use-cover-page: false,
   body,
 ) = {
-  assert(title != none, message: "no title set")
-  assert(lang == "sv" or lang == "en", message: "language `" + lang + "` is not supported")
+  title = z.parse(title, z.content(), scope: ("title",))
+  meeting = z.parse(meeting, z.content(optional: true), scope: ("meeting",))
+  doc-type = z.parse(doc-type, z.content(), scope: ("doc-type",))
+  lang = z.parse(lang, s.lang(), scope: ("lang",))
+  date = z.parse(date, z.date(), scope: ("date",))
+  use-cover-page = z.parse(use-cover-page, z.boolean(), scope: ("use-cover-page",))
 
   set document(
     title: title,

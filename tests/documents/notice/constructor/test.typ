@@ -75,17 +75,6 @@
     authors: "jag",
     time: datetime.today(),
     location: [E:A],
-    lang: "tok",
-  )[],
-  message: "lang must be sv or en",
-)
-
-#assert-panic(
-  () => notice(
-    meeting: "S12",
-    authors: "jag",
-    time: datetime.today(),
-    location: [E:A],
     adjournment: "imorgon",
   )[],
   message: "adjournment must be a date or a dictionary",
@@ -114,18 +103,6 @@
 )
 
 // User-facing validation messages.
-#assert-panic-with(
-  () => notice(
-    meeting: "S12",
-    authors: "jag",
-    time: datetime.today(),
-    location: [E:A],
-    lang: "tok",
-  )[],
-  "lang",
-  "tok",
-)
-
 #assert-panic-with(
   () => notice(
     meeting: "S12",

@@ -230,7 +230,6 @@
   reviewers = z.parse(reviewers, reviewers-schema, scope: ("reviewers",))
   attendees = z.parse(attendees, attendees-schema, ctx: z.z-ctx(strict: true), scope: ("attendees",))
   attested = z.parse(attested, z.boolean(), scope: ("attested",))
-  lang = z.parse(lang, s.lang(), scope: ("lang",))
 
   z.parse(meeting-type, z.content(optional: true), scope: ("meeting-type",))
 

@@ -68,9 +68,7 @@
 ) = {
   meeting = z.parse(meeting, z.content(), scope: ("meeting",))
   time = z.parse(time, z.date(), scope: ("time",)) // we dont want coercion here
-  date = z.parse(date, z.date(), scope: ("date",))
   authors = z.parse(authors, s.authors(), scope: ("authors",))
-  lang = z.parse(lang, s.lang(), scope: ("lang",))
 
   z.parse(meeting-type, z.content(optional: true), scope: ("meeting-type",))
 

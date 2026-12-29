@@ -94,9 +94,7 @@
 ) = {
   meeting = z.parse(meeting, z.content(), scope: ("meeting",))
   time = z.parse(time, z.date(), scope: ("time",))
-  date = z.parse(date, z.date(), scope: ("date",))
   authors = z.parse(authors, s.authors(min: 1), scope: ("authors",))
-  lang = z.parse(lang, s.lang(), scope: ("lang",))
   location = z.parse(location, z.content(), scope: ("location",))
   adjournment = z.parse(adjournment, adjournment-schema, scope: ("adjournment",))
 
