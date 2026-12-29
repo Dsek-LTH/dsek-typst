@@ -1,6 +1,3 @@
-/// [skip]
-//  ^^^^^^ remove this when the issue is fixed
-
 #import "/src/lib.typ": *
 
 #show: requirements-profile.with(

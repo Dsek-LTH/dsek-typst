@@ -1,6 +1,26 @@
 #import "../plain-document.typ": plain-document
+#import "../../lib/_mod.typ": schemas as s
 #import "../../lib/_mod.typ": *
 #import "../../lib/utils/date.typ": format-date-abbreviated
+
+#let requirements-schema = (
+  z.array(
+    s.nonempty-content("requirement must not be empty"),
+    // we want the error message to refer to missing arrays, not to the string requirements
+    pre-transform: (self, it) => if it == none { none } else { z.coerce.array(self, it) },
+  )
+    + (default: none)
+)
+
+#let merits-schema = z.array(
+  s.nonempty-content("merit must not be empty"),
+  pre-transform: z.coerce.array,
+)
+
+#let mandate-schema = z.dictionary((
+  from: z.date(),
+  to: z.date(),
+))
 
 /// Creates a requirements profile (kravprofil) for an elected position.
 ///
@@ -49,55 +69,31 @@
 /// -> content
 #let requirements-profile(
   position: none,
-  requirements: (),
-  merits: (),
+  requirements: none,
+  merits: none,
   mandate: auto,
   year: datetime.today().year(),
   lang: "sv",
   date: datetime.today(),
   body,
 ) = {
-  required(
-    position,
-    "position",
-    fn: "requirements-profile",
-    hint: "the position title, e.g. position: \"Vice ordförande\"",
-  )
-  required(
-    requirements,
-    "requirements",
-    fn: "requirements-profile",
-    hint: "array of requirements, e.g. requirements: (\"Ansvarsfull\", \"Stresshanteringsförmåga\", \"Godkänd i B2an\")",
-  )
+  position = z.parse(position, z.content(), scope: ("position",))
+  requirements = z.parse(requirements, requirements-schema, scope: ("requirements",))
+  merits = z.parse(merits, merits-schema, scope: ("merits",))
+  year = z.parse(year, z.integer(), scope: ("year",))
 
-  let req-profile-name = translate("Kravprofil", "Requirements profile")
   let default-start = datetime(day: 1, month: 1, year: year)
   let default-stop = datetime(day: 31, month: 12, year: year)
+  if mandate == auto { mandate = (from: default-start, to: default-stop) }
+  mandate = z.parse(mandate, mandate-schema, ctx: z.z-ctx(strict: true), scope: ("mandate",))
 
+  let req-profile-name = translate("Kravprofil", "Requirements profile")
   show: plain-document.with(
     title: [#req-profile-name: #position],
     doc-type: req-profile-name,
     lang: lang,
-    // meeting: meeting,
     date: date,
   )
-
-  let mandate = if mandate == auto {
-    (from: default-start, to: default-stop)
-  } else {
-    let hint = "use e.g `mandate: (from: date(1, 7, 2026), to: date(31, 6, 2027))`, or set mandate: auto for the full calendar year"
-    assert(
-      type(mandate) == dictionary,
-      message: "mandate must be a dictionary\n  hint: " + hint,
-    )
-    required-keys(
-      mandate,
-      ("from", "to"),
-      fn: "requirements-profile (mandate)",
-      hint: hint,
-    )
-    mandate
-  }
 
   let from = context format-date-abbreviated(mandate.from)
   let to = context format-date-abbreviated(mandate.to)
@@ -113,11 +109,14 @@
   set heading(numbering: none)
   set par(justify: false)
 
+  let requirements-heading = translate([== Krav], [== Requirements])
+  let merits-heading = if merits.len() > 0 { translate([== Meriterande], [== Merits]) }
+
   table(
     columns: (1fr, 1fr),
     row-gutter: 0.5em,
     stroke: none,
-    translate([== Krav], [== Requirements]), translate([== Meriterande], [== Merits]),
+    requirements-heading, merits-heading,
     [#for r in requirements [- #r]], [#for m in merits [- #m]],
   )
 }
