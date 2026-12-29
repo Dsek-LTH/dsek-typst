@@ -1,23 +1,22 @@
 #import "../../plain-document.typ": plain-document
+#import "../../../lib/_mod.typ": schemas as s
 #import "../../../lib/_mod.typ": *
 
 #let deliberation(
   title: none, // required
   meeting: none, // required
-  authors: (), // required
+  authors: none, // required
   lang: "sv",
   date: datetime.today(),
   doc-type: "",
   body,
 ) = {
-  required(title, "title", fn: "deliberation", hint: "document title, e.g. title: \"Skattmästaren till verkligheten\"")
-  required(meeting, "meeting", fn: "deliberation", hint: "meeting identifier, e.g. meeting: \"HTM1\"")
-  required(
-    authors,
-    "authors",
-    fn: "deliberation",
-    hint: "list of author dicts, e.g. authors: ((name: \"Truls Teknolog\", position: \"Funktionär inom Informationsutskottet\", message: \"Lund, dag som ovan\"),)",
-  )
+  title = z.parse(title, z.content(), scope: ("title",))
+  meeting = z.parse(meeting, z.content(), scope: ("meeting",))
+  authors = z.parse(authors, s.authors(min: 1), scope: ("authors",))
+  lang = z.parse(lang, s.lang(), scope: ("lang",))
+  date = z.parse(date, z.date(), scope: ("date",))
+  doc-type = z.parse(doc-type, z.content(), scope: ("doc-type",))
 
   show: plain-document.with(
     title: [#doc-type: #title],
