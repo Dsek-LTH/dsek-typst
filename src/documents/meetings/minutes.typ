@@ -49,7 +49,10 @@
   )),
 )
 
-#let z-attendees = (z.array(attendee-slots), z.array(attendee-shape))
+#let z-attendees = (
+  z.array(attendee-slots) + (default: none),
+  z.array(attendee-shape),
+)
 
 /// Constructs description for when a person was present at the meeting.
 #let display-presence(from, to) = context {

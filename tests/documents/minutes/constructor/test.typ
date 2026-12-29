@@ -1,82 +1,131 @@
 #import "/src/lib.typ": *
+#import "/tests/support.typ": assert-panic-with
 
-#assert.eq(
-  catch(() => minutes[]),
-  "assertion failed: minutes: missing required argument `meeting`\n  hint: short meeting identifier, e.g. meeting: \"HTM1\"",
+// Missing required arguments.
+#assert-panic(
+  () => minutes[],
+  message: "meeting should be required",
 )
 
-#assert.eq(
-  catch(() => minutes(meeting: "vtm3")[]),
-  "assertion failed: minutes: missing required argument `attendees`\n  hint: array of (name, position) pairs, e.g. ((\"Truls Teknolog\", \"Kårkontakt\"),)",
+#assert-panic(
+  () => minutes(
+    meeting: "vtm3",
+    chair: "jag",
+    secretary: "du",
+  )[],
+  message: "attendees should be required",
 )
 
-#assert.eq(
-  catch(() => minutes(
+#assert-panic(
+  () => minutes(
     meeting: "vtm3",
     attendees: ("jag",),
-  )[]),
-  "assertion failed: minutes: missing required argument `chair`",
+    secretary: "du",
+  )[],
+  message: "chair should be required",
 )
 
-#assert.eq(
-  catch(() => minutes(
+#assert-panic(
+  () => minutes(
     meeting: "vtm3",
     attendees: ("jag",),
     chair: "jag",
-  )[]),
-  "assertion failed: minutes: missing required argument `secretary`",
+  )[],
+  message: "secretary should be required",
 )
 
-#assert.eq(
-  catch(() => minutes(
+// Malformed arguments.
+#assert-panic(
+  () => minutes(
     meeting: "vtm3",
     attendees: "jag",
     chair: "jag",
     secretary: "du",
-  )[]),
-  "assertion failed: minutes: `attendees` must be an array, not string\n  hint: each entry is (name, position) or just a name, e.g. (\"Truls Teknolog\", \"Kårkontakt\") or just \"Truls Teknolog\"",
+  )[],
+  message: "attendees must be an array",
 )
 
-// TODO: Prefix the attendee errors with `minutes:` instead of `attendance:`.
-#assert.eq(
-  catch(() => minutes(
+#assert-panic(
+  () => minutes(
     meeting: "vtm3",
-    attendees: (("jag", "Ordförande", (from: [@tmfö]), "extra"),),
+    attendees: (("jag", "Ordförande", (from: [§1]), "extra"),),
     chair: "jag",
     secretary: "du",
-  )[]),
-  "panicked with: attendance: attendee entry has 4 elements, expected 1 to 3\n  hint: each entry is either just a name, (name, position) or (name, position, (from?: ..., to?: ...)), e.g.\n   - \"Truls Teknolog\" \n   - (\"Truls Teknolog\", \"Kårkontakt\") \n   - (\"Truls Teknolog\", \"Kårkontakt\", (from: [@tmfö]))\n   - (\"Truls Teknolog\", \"Kårkontakt\", (to: [@utskottsrapporter]))\n   - (\"Truls Teknolog\", \"Kårkontakt\", (from: [@tmfö], to: [@utskottsrapporter]))",
+  )[],
+  message: "attendee entry must have at most 3 elements",
 )
 
-#assert.eq(
-  catch(() => minutes(
+#assert-panic(
+  () => minutes(
     meeting: "vtm3",
-    attendees: (("jag", (when: [@tmfö])),),
+    attendees: (("jag", (when: [§1])),),
     chair: "jag",
     secretary: "du",
-  )[]),
-  "assertion failed: attendance: incorrect key `when`",
+  )[],
+  message: "2-element attendee presence dict must only have from/to keys",
 )
 
-#assert.eq(
-  catch(() => minutes(
+#assert-panic(
+  () => minutes(
     meeting: "vtm3",
-    attendees: (("jag", "Ordförande", (when: [@tmfö])),),
+    attendees: (("jag", "Ordförande", (when: [§1])),),
     chair: "jag",
     secretary: "du",
-  )[]),
-  "assertion failed: attendance: incorrect key `when`",
+  )[],
+  message: "3-element attendee presence dict must only have from/to keys",
 )
 
-// TODO: Prefix the chair and secretary errors with `minutes:` instead of `author-signatures:`.
-#assert.eq(
-  catch(() => minutes(
+#assert-panic(
+  () => minutes(
     meeting: "vtm3",
     attendees: ("jag",),
     chair: (namn: "jag"),
     secretary: "du",
-  )[]),
-  "assertion failed: author-signatures: missing required key `name`\n  hint: each author dict needs at least `name`, e.g. (name: \"Truls Teknolog\", position: \"Gammal och dryg\") -- `position`, `message`, and `signature` are optional (but have default values)",
+  )[],
+  message: "author dicts require a `name` key",
+)
+
+// User-facing validation messages and hints.
+#assert-panic-with(
+  () => minutes(
+    meeting: "vtm3",
+    attendees: (("",),),
+    chair: "jag",
+    secretary: "du",
+  )[],
+  "attendees",
+  "must provide attendee name",
+)
+
+#assert-panic-with(
+  () => minutes(
+    meeting: "vtm3",
+    attendees: (("jag", ""),),
+    chair: "jag",
+    secretary: "du",
+  )[],
+  "provided position name must not be empty",
+)
+
+#assert-panic-with(
+  () => minutes(
+    meeting: "vtm3",
+    attendees: (("jag", "Ordförande", (from: [])),),
+    chair: "jag",
+    secretary: "du",
+  )[],
+  "provided `from` must not be empty",
+)
+
+#assert-panic-with(
+  () => minutes(
+    meeting: "vtm3",
+    attendees: (("jag", "Ordförande", (when: [§1])),),
+    chair: "jag",
+    secretary: "du",
+  )[],
+  "attendees",
+  "Unknown key `when`",
 )
 
 // Every attendee form.
@@ -86,17 +135,14 @@
     "Truls Teknolog",
     ("Trula Teknolog",),
     ("Råsa Pantern", "Ordförande"),
-    ("Nomen Nescio", (from: [@tmfö])),
-    ("J. Doe", "Sekreterare", (from: [@tmfö], to: [@utskottsrapporter])),
-    ("Truls Teknolog den andre", "Kassör", (to: [@utskottsrapporter])),
+    ("Nomen Nescio", (from: [§1])),
+    ("J. Doe", "Sekreterare", (from: [§1], to: [§1])),
+    ("Truls Teknolog den andre", "Kassör", (to: [§2])),
   ),
   chair: (name: "Råsa Pantern", signature: none),
   secretary: "J. Doe",
   reviewers: [Truls Teknolog],
-)[
-  = TMFÖ <tmfö>
-  = Utskottsrapporter <utskottsrapporter>
-]
+)[]
 
 // Reviewers can be names, content or dictionaries.
 #let _ = minutes(
