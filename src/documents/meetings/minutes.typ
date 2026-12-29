@@ -1,46 +1,55 @@
 #import "../plain-document.typ": plain-document
+#import "../../lib/_mod.typ": schemas as s
 #import "../../lib/_mod.typ": *
 
-/// Parses an entry in the attendance list into an array of name, position and presence.
-#let parse-attendance-entry(entry)  = {
-  if type(entry) != array {
-    return (entry, none, (:))
-  }
+#let z-meeting = z.content()
 
-  if entry.len() == 1 {
-    let (name,) = entry;
+#let z-chair = s.author(
+  msg: translate("Vid mötet", "Presiding"),
+  pos: translate("Mötesordförande", "Meeting chair"),
+)
 
-    (name, none, (:))
-  } else if entry.len() == 2 {
-    let (name, second-arg) = entry
+#let z-secretary = s.author(
+  msg: translate("Vid protokollet", "Recorded by"),
+  pos: translate("Mötessekreterare", "Meeting secretary"),
+)
 
-    if type(second-arg) == dictionary {
-      let presence = second-arg
-      required-keys(presence, (), allowed: ("from", "to"), fn: "attendance")
+#let z-reviewers = z.array(
+  s.author(
+    msg: translate("Justeras", "Attested by"),
+    pos: translate("Justerare", "Minute reviewer"),
+  ),
+  pre-transform: z.coerce.array,
+  optional: true,
+)
 
-      (name, none, presence)
+#let attendee-slots = z.array(
+  z.any(),
+  min: 1,
+  max: 3,
+  pre-transform: z.coerce.array,
+  post-transform: (self, it) => {
+    let a = it.at(0, default: none)
+    let b = it.at(1, default: none)
+    let c = it.at(2, default: none)
+    if type(b) == dictionary and c == none {
+      (a, none, b)
     } else {
-      let position = second-arg
-
-      (name, position, (:))
+      (a, b, c)
     }
-  } else if entry.len() == 3 {
-    required-keys(entry.at(2), (), allowed: ("from", "to"), fn: "attendance")
-    entry
-  } else {
-    panic(
-      "attendance: attendee entry has "
-        + str(entry.len())
-        + " elements, expected 1 to 3"
-        + "\n  hint: each entry is either just a name, (name, position) or (name, position, (from?: ..., to?: ...)), e.g."
-        + "\n   - \"Truls Teknolog\" "
-        + "\n   - (\"Truls Teknolog\", \"Kårkontakt\") "
-        + "\n   - (\"Truls Teknolog\", \"Kårkontakt\", (from: [@tmfö]))"
-        + "\n   - (\"Truls Teknolog\", \"Kårkontakt\", (to: [@utskottsrapporter]))"
-        + "\n   - (\"Truls Teknolog\", \"Kårkontakt\", (from: [@tmfö], to: [@utskottsrapporter]))",
-    )
-  }
-}
+  },
+)
+
+#let attendee-shape = z.tuple(
+  s.nonempty-content("must provide attendee name"),
+  s.nonempty-content("provided position name must not be empty", optional: true),
+  z.dictionary((
+    from: s.nonempty-content("provided `from` must not be empty", optional: true),
+    to: s.nonempty-content("provided `to` must not be empty", optional: true),
+  )),
+)
+
+#let z-attendees = (z.array(attendee-slots), z.array(attendee-shape))
 
 /// Constructs description for when a person was present at the meeting.
 #let display-presence(from, to) = context {
@@ -58,7 +67,7 @@
 
 /// Creates a row for the attendance table.
 #let make-attendance-row(index, name-pos) = {
-  let (name, position, when) = parse-attendance-entry(name-pos)
+  let (name, position, when) = name-pos
 
   let column-header = if index == 0 [*#translate("Närvaro", "Attendance"):*]
 
@@ -87,9 +96,7 @@
 /// Constructs a table that shows everyone who attended the meeting.
 /// This also includes a persons relevant position and (if applicable) when they arrived/left.
 #let attendance(..arguments) = {
-
   assert(arguments.named().len() == 0)
-
   let names = arguments.pos()
 
   show grid.cell: set par(justify: false)
@@ -100,25 +107,8 @@
     column-gutter: 1em,
     stroke: none,
 
-    ..names
-      .enumerate()
-      .map(((index, entry)) => make-attendance-row(index, entry))
-      .flatten()
+    ..names.enumerate().map(((index, entry)) => make-attendance-row(index, entry)).flatten()
   )
-}
-
-/// Parse the presider fields (chair and secretary) into a "person" object.
-#let parse-presider(presider) = if type(presider) == dictionary {
-  required-keys(
-    presider,
-    ("name",),
-    allowed: ("name", "position", "message", "signature"),
-    fn: "author-signatures",
-    hint: "each author dict needs at least `name`, e.g. (name: \"Truls Teknolog\", position: \"Gammal och dryg\") -- `position`, `message`, and `signature` are optional (but have default values)",
-  )
-  presider
-} else {
-  (name: presider)
 }
 
 /// The watermark to apply over unattested documents.
@@ -131,13 +121,6 @@
     weight: "bold",
     translate("OJUSTERAT", "UNATTESTED"),
   ))
-}
-
-/// Parses the reviewer field which may be an array of reviewers or a single one.
-/// Each reviewer is parsed like a presider, so it is either a name or a dictionary.
-#let parse-reviewers(reviewers) = {
-  let reviewers = if type(reviewers) == array { reviewers } else { (reviewers,) }
-  reviewers.map(parse-presider)
 }
 
 /// #set raw(lang: "typst")
@@ -229,38 +212,28 @@
 /// -> content
 #let minutes(
   meeting: none,
-  attendees: (),
+  attendees: none,
   chair: none,
   secretary: none,
-  reviewers: (),
+  reviewers: none,
   meeting-type: auto,
   attested: false,
   lang: "sv",
   date: datetime.today(),
   body,
 ) = {
-  required(meeting, "meeting", fn: "minutes", hint: "short meeting identifier, e.g. meeting: \"HTM1\"")
-  required(
-    attendees,
-    "attendees",
-    fn: "minutes",
-    hint: "array of (name, position) pairs, e.g. ((\"Truls Teknolog\", \"Kårkontakt\"),)",
-  )
-  assert(
-    type(attendees) == array,
-    message: "minutes: `attendees` must be an array, not "
-      + str(type(attendees))
-      + "\n  hint: each entry is (name, position) or just a name, e.g. (\"Truls Teknolog\", \"Kårkontakt\") or just \"Truls Teknolog\"",
-  )
-  required(chair, "chair", fn: "minutes")
-  required(secretary, "secretary", fn: "minutes")
-
-  let chair = parse-presider(chair)
-  let secretary = parse-presider(secretary)
+  meeting = z.parse(meeting, z-meeting, scope: ("meeting",))
+  chair = z.parse(chair, z-chair, scope: ("chair",))
+  secretary = z.parse(secretary, z-secretary, scope: ("secretary",))
+  reviewers = z.parse(reviewers, z-reviewers, scope: ("reviewers",))
+  attendees = z.parse(attendees, z-attendees, ctx: z.z-ctx(strict: true), scope: ("attendees",))
+  attested = z.parse(attested, z.boolean(), scope: ("attested",))
+  meeting-type = z.parse(meeting-type, z.content(optional: true), scope: ("meeting-type",))
+  lang = z.parse(lang, s.lang(), scope: ("lang",))
+  date = z.parse(date, s.date(), scope: ("date",))
 
   set page(background: if not attested { unattested-watermark })
 
-  let reviewers = parse-reviewers(reviewers)
   let minutes-name = translate("Protokoll", "Meeting minutes")
   let (meeting-title, meeting-time) = apply-meeting-detection(meeting-type, meeting, date)
 
@@ -284,26 +257,7 @@
     columns: calc.min(2 + reviewers.len(), 4),
     // We have labels in the attendance.
     create-labels: false,
-    (
-      (
-        message: translate("Vid protokollet", "Recorded by"),
-        signature: secretary.at("signature", default: none),
-        name: secretary.name,
-        position: translate("Mötessekreterare", "Meeting secretary"),
-      ),
-      (
-        message: translate("Vid mötet", "Presided by"),
-        signature: chair.at("signature", default: none),
-        name: chair.name,
-        position: translate("Mötesordförande", "Meeting chair"),
-      ),
-      ..reviewers.map(reviewer => (
-        message: translate("Justeras", "Attested by"),
-        signature: reviewer.at("signature", default: none),
-        name: reviewer.name,
-        position: translate("Justerare", "Minute reviewer"),
-      ))
-    )
+    (secretary, chair, ..reviewers),
   )
 }
 
