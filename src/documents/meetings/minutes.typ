@@ -2,19 +2,17 @@
 #import "../../lib/_mod.typ": schemas as s
 #import "../../lib/_mod.typ": *
 
-#let z-meeting = z.content()
-
-#let z-chair = s.author(
+#let chair-schema = s.author(
   msg: translate("Vid mötet", "Presiding"),
   pos: translate("Mötesordförande", "Meeting chair"),
 )
 
-#let z-secretary = s.author(
+#let secretary-schema = s.author(
   msg: translate("Vid protokollet", "Recorded by"),
   pos: translate("Mötessekreterare", "Meeting secretary"),
 )
 
-#let z-reviewers = z.array(
+#let reviewers-schema = z.array(
   s.author(
     msg: translate("Justeras", "Attested by"),
     pos: translate("Justerare", "Minute reviewer"),
@@ -23,7 +21,7 @@
   optional: true,
 )
 
-#let attendee-slots = z.array(
+#let slots = z.array(
   z.any(),
   min: 1,
   max: 3,
@@ -40,7 +38,7 @@
   },
 )
 
-#let attendee-shape = z.tuple(
+#let shape = z.tuple(
   s.nonempty-content("must provide attendee name"),
   s.nonempty-content("provided position name must not be empty", optional: true),
   z.dictionary((
@@ -49,9 +47,9 @@
   )),
 )
 
-#let z-attendees = (
-  z.array(attendee-slots) + (default: none),
-  z.array(attendee-shape),
+#let attendees-schema = (
+  z.array(slots) + (default: none),
+  z.array(shape),
 )
 
 /// Constructs description for when a person was present at the meeting.
@@ -225,13 +223,15 @@
   date: datetime.today(),
   body,
 ) = {
-  meeting = z.parse(meeting, z-meeting, scope: ("meeting",))
-  chair = z.parse(chair, z-chair, scope: ("chair",))
-  secretary = z.parse(secretary, z-secretary, scope: ("secretary",))
-  reviewers = z.parse(reviewers, z-reviewers, scope: ("reviewers",))
-  attendees = z.parse(attendees, z-attendees, ctx: z.z-ctx(strict: true), scope: ("attendees",))
+  meeting = z.parse(meeting, z.content(), scope: ("meeting",))
+  _ = z.parse(meeting-type, z.content(optional: true), scope: ("meeting-type",))
+
+  chair = z.parse(chair, chair-schema, scope: ("chair",))
+  secretary = z.parse(secretary, secretary-schema, scope: ("secretary",))
+  reviewers = z.parse(reviewers, reviewers-schema, scope: ("reviewers",))
+  attendees = z.parse(attendees, attendees-schema, ctx: z.z-ctx(strict: true), scope: ("attendees",))
+
   attested = z.parse(attested, z.boolean(), scope: ("attested",))
-  meeting-type = z.parse(meeting-type, z.content(optional: true), scope: ("meeting-type",))
   lang = z.parse(lang, s.lang(), scope: ("lang",))
   date = z.parse(date, s.date(), scope: ("date",))
 
