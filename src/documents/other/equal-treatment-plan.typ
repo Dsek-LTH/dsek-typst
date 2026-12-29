@@ -34,8 +34,9 @@
   lang: "sv",
   body,
 ) = {
-  let etp = "equal-treatment-plan"
-  required(committee, "committee", fn: etp)
+  committee = z.parse(committee, z.content(), scope: ("committee",))
+  year = z.parse(year, z.integer(), scope: ("year",))
+
   let plan-name = translate("Likabehandlingsplan", "Equal Treatment Plan")
   show: plain-document.with(
     title: [#plan-name #context translate-str("för", "for") #committee #year],
