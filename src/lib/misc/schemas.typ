@@ -26,3 +26,5 @@
     signature: z.content(optional: true),
   ),
 )
+
+#let authors() = z.array(author(), pre-transform: z.coerce.array)
