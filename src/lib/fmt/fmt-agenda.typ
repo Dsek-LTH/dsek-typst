@@ -18,7 +18,9 @@
 /// Detects if a link was produced by `link("https://example.com")` (without adding a body).
 /// This means that the link should be displayed as a number.
 /// This will give a false positive if you pass the same value to the body as the url.
-#let should-link-be-numbered(link) = link.body.text == link.dest
+#let should-link-be-numbered(link) = {
+  link.body.func() == text and link.body.text == link.dest
+}
 
 /// Creates a map from a URL string to a `link` object from a list of `link` objects.
 /// Unless a link has a specific display set, an incrementing number will be used.
@@ -55,22 +57,17 @@
 
 /// Converts an item into a row in the resulting table.
 #let make-table-row(item, index, format-link) = {
-  let (open, label, close, ..rest) = item.body.children
+  let (open, ..rest) = item.body.children
 
-  let item-text = none
-  let links = none
+  assert.eq(open.text, "[")
 
-  assert(open.text == "[")
+  let closing-bracket-index = rest.position(child => child.has("text") and child.text == "]")
+  assert(closing-bracket-index != none)
 
-  if label.text == "]" {
-    rest = (close, ..rest)
+  let label = rest.slice(0, closing-bracket-index).join()
+  let rest = rest.slice(closing-bracket-index + 1)
 
-    (item-text, links) = partition-text-and-links(rest)
-    label = ""
-  } else {
-    assert(close.text == "]")
-    (item-text, links) = partition-text-and-links(rest)
-  }
+  let (item-text, links) = partition-text-and-links(rest)
 
   (
     [§#index],
