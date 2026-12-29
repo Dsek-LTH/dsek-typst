@@ -14,28 +14,20 @@
   width: auto,
   signature_height: 15mm,
   minimum_width: 40mm,
-) = layout(size => {
-  let width = if width == auto {
-    let natural-width = calc.max(
-      measure(message).width,
-      measure(box(name)).width,
-      measure(position).width,
-      minimum_width,
-    )
-    calc.min(natural-width, size.width)
-  } else {
-    width
-  }
-
-  box(
-    width: width,
-  )[
+) = {
+  let body = [
     #message \
     #box(height: signature_height, align(horizon, image)) \
     #box(width: 100%, name) \
     #position \
   ]
-})
+
+  if width == auto {
+    fitted(body, minimum: minimum_width, widest: (message, box(name), position))
+  } else {
+    box(width: width, body)
+  }
+}
 
 // A helper function to load an image.
 #let signature-image = image.with(height: 1fr, fit: "contain")
