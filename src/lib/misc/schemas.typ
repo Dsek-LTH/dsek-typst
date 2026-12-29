@@ -2,7 +2,6 @@
 #import "../utils/translate.typ": translate
 
 #let lang() = z.choice(("sv", "en"))
-#let date() = z.date(pre-transform: z.coerce.date)
 
 #let nonempty-content(msg, optional: false) = z.content(
   optional: optional,

@@ -224,6 +224,7 @@
   body,
 ) = {
   meeting = z.parse(meeting, z.content(), scope: ("meeting",))
+  date = z.parse(date, z.date(), scope: ("date",))
   _ = z.parse(meeting-type, z.content(optional: true), scope: ("meeting-type",))
 
   chair = z.parse(chair, chair-schema, scope: ("chair",))
@@ -233,7 +234,6 @@
 
   attested = z.parse(attested, z.boolean(), scope: ("attested",))
   lang = z.parse(lang, s.lang(), scope: ("lang",))
-  date = z.parse(date, s.date(), scope: ("date",))
 
   set page(background: if not attested { unattested-watermark })
 
