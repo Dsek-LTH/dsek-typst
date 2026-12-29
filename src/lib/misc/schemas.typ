@@ -26,4 +26,4 @@
   ),
 )
 
-#let authors() = z.array(author(), pre-transform: z.coerce.array)
+#let authors(min: none) = z.array(author(), min: min, pre-transform: z.coerce.array)
