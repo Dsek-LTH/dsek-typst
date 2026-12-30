@@ -1,4 +1,5 @@
 #import "../misc/_mod.typ": *
+#import "../misc/_mod.typ": schemas as s
 #import "../fmt/fmt-references.typ": ref-id
 #import "translate.typ": translate, translate-str
 
@@ -42,31 +43,12 @@
 
 #let author-signatures(
   authors,
-  default-message: translate("Lund, dag som ovan", "Lund, day as above"),
-  default-position: translate("Sektionsmedlem", "Guild member"),
   columns: 3, // TODO: calculate based on longest width?
-  create-labels: true
+  create-labels: true,
 ) = {
-  let authors = if type(authors) == array {
-    authors.map(author => {
-      if type(author) == dictionary {
-        required-keys(
-          author,
-          ("name",),
-          allowed: ("name", "position", "message", "signature"),
-          fn: "author-signatures",
-          hint: "each author dict needs at least `name`, e.g. (name: \"Truls Teknolog\", position: \"Gammal och dryg\") -- `position`, `message`, and `signature` are optional (but have default values)",
-        )
-        author
-      } else {
-        (name: author)
-      }
-    })
-  } else if type(authors) in (str, content) {
-    ((name: authors),)
-  } else {
-    (authors,)
-  }
+  // we shouldnt actually need this bc we already validate in every document type
+  // but could maybe be nice to have as a backup?
+  _ = z.parse(authors, s.authors(), scope: ("author-signatures",))
 
   v(1.5em)
   table(
@@ -74,8 +56,8 @@
     columns: columns,
     row-gutter: 2em,
     ..authors.map(author => {
-      let message = author.at("message", default: default-message)
-      let position = author.at("position", default: default-position)
+      let message = author.message
+      let position = author.position
 
       let name = if not create-labels { author.name } else {
         let label-name = if type(author.name) == content {
@@ -92,9 +74,9 @@
       }
 
       signature(
-        message,
+        author.message,
         box(name),
-        position,
+        author.position,
         image: author.at("signature", default: none),
       )
     })
