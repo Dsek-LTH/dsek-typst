@@ -1,9 +1,8 @@
 #import "@preview/dsek:0.1.0": *
-#import strings: km
 
 #show: likabehandlingsplan.with(
   // title becomes "Likabehandlingsplan för Källarmästeriet 2026"
-  committee: km.name,
+  committee: "Källarmästeriet",
   meeting: "VTM3",
 )
 

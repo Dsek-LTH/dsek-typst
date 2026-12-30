@@ -1,6 +1,5 @@
 #import "../plain-document.typ": plain-document
 #import "../../lib/_mod.typ": *
-#import strings: guild
 
 /// Creates the guild statutes (stadgar) document.
 ///

@@ -1,11 +1,10 @@
 #import "@preview/dsek:0.1.0": *
-#import strings: infu, styr
 
 #show: protokoll.with(
   meeting: "S06",
   attendees: (
-    ("Truls Teknolog", styr.ordf),
-    ("Trula Teknolog", infu.ansv),
+    ("Truls Teknolog", "Ordförande"),
+    ("Trula Teknolog", "Informationsansvarig"),
     ("Råsa Pantern", "Sektionsmaskot", (from: [@tid-och-sätt], to: [@val-av-justerare])),
     "Pelle Postlös", // name only, no position
   ),

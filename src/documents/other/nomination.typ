@@ -13,7 +13,6 @@
 /// === Example
 /// ```typst
 /// #import "@preview/dsek:0.1.0": *
-/// #import strings: valb
 ///
 /// #show: valförslag.with(
 ///   title: "Nomineringar till Presidiet",
@@ -30,7 +29,7 @@
 ///   authors: (
 ///     // position defaults to "Sektionsmedlem" / "Guild member",
 ///     // message defaults to "Lund, dag som ovan" / "Lund, day as above"
-///     (name: "Råsa Pantern", position: valb.ordf),
+///     (name: "Råsa Pantern", position: "Valberedningens ordförande"),
 ///   ),
 ///   stats: (
 ///     "Ordförande": [0 -- 4],

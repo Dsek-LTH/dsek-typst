@@ -1,8 +1,7 @@
 #import "/src/lib.typ": *
-#import strings: styr
 
 #show: kravprofil.with(
-  position: styr.ordf, // or a plain string: "Ordförande"
+  position: "Ordförande",
   requirements: (
     "Godkänd i B2",
   ),

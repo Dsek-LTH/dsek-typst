@@ -14,10 +14,9 @@
 /// === Example
 /// ```typst
 /// #import "@preview/dsek:0.1.0": *
-/// #import strings: styr
 ///
 /// #show: kravprofil.with(
-///   position: styr.ordf, // or a plain string: "Ordförande"
+///   position: "Ordförande"
 ///   requirements: (
 ///     "Godkänd i B2",
 ///   ),

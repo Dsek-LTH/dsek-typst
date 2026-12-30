@@ -23,7 +23,6 @@
 /// === Example
 /// ```typst
 /// #import "@preview/dsek:0.1.0": *
-/// #import strings: styr
 ///
 /// #show: kallelse.with(
 ///   meeting: "S05",
@@ -32,7 +31,7 @@
 ///   authors: (
 ///     // position defaults to "Sektionsmedlem" / "Guild member",
 ///     // message defaults to "Lund, dag som ovan" / "Lund, day as above"
-///     (name: "Truls Teknolog", position: styr.ordf),
+///     (name: "Truls Teknolog", position: "Ordförande"),
 ///   ),
 /// )
 ///

@@ -1,7 +1,5 @@
 #import "../lib/_mod.typ": *
-#import strings: guild
 #import "../lib/utils/date.typ": format-date
-// #import graphics: apply-graphics, symbol-map
 
 //   ▄▄▄▄ ▄▄▄▄▄▄ ▄▄ ▄▄ ▄▄    ▄▄ ▄▄  ▄▄  ▄▄▄▄
 //  ███▄▄   ██   ▀███▀ ██    ██ ███▄██ ██ ▄▄
@@ -33,6 +31,8 @@
 //  ██▄██ ██▄▄  ██    ██▄█▀ ██▄▄  ██▄█▄ ███▄▄
 //  ██ ██ ██▄▄▄ ██▄▄▄ ██    ██▄▄▄ ██ ██ ▄▄██▀
 
+#let guild-name = context translate-str("D-sektionen inom TLTH", "The D-guild within TLTH")
+
 #let header(doc-type, meeting, date) = context pad(
   bottom: header-padding,
   box(height: header-height)[
@@ -43,7 +43,7 @@
       box(width: 18mm, graphics.dsek-logo),
       box(width: 82mm)[
         #show: smallcaps
-        #text(size: 11pt, guild.dseklth) \
+        #text(size: 11pt, guild-name) \
         #doc-type
       ],
       box(width: 60mm)[
@@ -89,7 +89,7 @@
     #set text(weight: "bold", font: "TeX Gyre Heros", number-type: "lining")
     #text(size: 2em, title) \
 
-    #text(size: 1.5em, guild.dseklth)
+    #text(size: 1.5em, guild-name)
   ]
   #place(dy: -2em, bottom, text(size: 13pt, weight: "bold", font: serif)[
     #translate("Organisationsnummer", "Company registration number"): 845003-2878
