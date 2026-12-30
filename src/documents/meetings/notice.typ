@@ -1,6 +1,6 @@
 #import "../plain-document.typ": plain-document
 #import "../../lib/_mod.typ": *
-#import "../../lib/utils/date.typ": format-date, format-date-verbose, format-time
+#import "../../lib/utils/date.typ": format-date, format-time
 
 /// Creates a meeting notice/summons (kallelse) document.
 ///
@@ -84,13 +84,7 @@
   required(time, "time", fn: "notice", hint: "use the date() helper, e.g. time: date(15, 3, 2026, time: (12, 15))")
 
   let notice-name = translate("Kallelse", "Notice")
-  let meeting-time = if meeting-type == auto and determine-meeting-type(meeting) == "guild" {
-    time.year()
-  } else {
-    context format-date-verbose(time)
-  }
-
-  let meeting-title = if meeting-type != auto [#meeting-type #meeting] else { fancy-meeting-title(meeting) }
+  let (meeting-title, meeting-time) = apply-meeting-detection(meeting-type, meeting, time)
 
   show: plain-document.with(
     title: [#notice-name #translate("till", "for") #meeting-title, #meeting-time],

@@ -1,4 +1,5 @@
 #import "../utils/translate.typ": translate
+#import "../utils/date.typ": format-date-verbose
 
 #let board = (
   "(?i)S(\d+)": (sv: "Styrelsemöte S#", en: "Board meeting S#"),
@@ -53,3 +54,27 @@
   }
   meeting
 }
+
+/// Transforms a meeting-type, a meeting code and a time into the correct title and time for display.
+///
+/// - meeting-type (auto, str): Override for meeting type, unless set to auto
+/// - meeting (str, content): Meeting code, e.g `"HTM2"`.
+/// - time (datetime): The time the meeting takes place.
+///
+/// -> (content, content)
+#let apply-meeting-detection(meeting-type, meeting, time) = {
+  let meeting-title = if meeting-type == auto {
+    fancy-meeting-title(meeting)
+  } else {
+    [#meeting-type #meeting]
+  }
+
+  let meeting-time = if meeting-type == auto and determine-meeting-type(meeting) == "guild" {
+    time.year()
+  } else {
+    context format-date-verbose(time)
+  }
+
+  (meeting-title, meeting-time)
+}
+

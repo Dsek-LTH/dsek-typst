@@ -1,6 +1,5 @@
 #import "../plain-document.typ": plain-document
 #import "../../lib/_mod.typ": *
-#import "../../lib/utils/date.typ": format-date-verbose
 
 /// Creates an agenda (föredragningslista) document.
 ///
@@ -66,13 +65,7 @@
   required(meeting, "meeting", fn: "agenda", hint: "short meeting identifier, e.g. meeting: \"HTM1\"")
 
   let agenda-name = translate("Föredragningslista", "Agenda")
-  let meeting-time = if meeting-type == auto and determine-meeting-type(meeting) == "guild" {
-    time.year()
-  } else {
-    context format-date-verbose(time)
-  }
-
-  let meeting-title = if meeting-type != auto [#meeting-type #meeting] else { fancy-meeting-title(meeting) }
+  let (meeting-title, meeting-time) = apply-meeting-detection(meeting-type, meeting, time)
 
   show: plain-document.with(
     title: [#agenda-name #translate("för", "for") #meeting-title, #meeting-time],

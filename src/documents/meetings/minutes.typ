@@ -1,6 +1,5 @@
 #import "../plain-document.typ": plain-document
 #import "../../lib/_mod.typ": *
-#import "../../lib/utils/date.typ": format-date
 
 /// Parses an entry in the attendance list into an array of name, position and presence.
 #let parse-attendance-entry(entry)  = {
@@ -259,13 +258,7 @@
 
   let reviewers = parse-reviewers(reviewers)
   let minutes-name = translate("Protokoll", "Meeting minutes")
-  let meeting-time = if meeting-type == auto and determine-meeting-type(meeting) == "guild" {
-    date.year()
-  } else {
-    context format-date(date)
-  }
-
-  let meeting-title = if meeting-type != auto [#meeting-type #meeting] else { fancy-meeting-title(meeting) }
+  let (meeting-title, meeting-time) = apply-meeting-detection(meeting-type, meeting, date)
 
   show terms: minutes-fmt
   show: plain-document.with(
