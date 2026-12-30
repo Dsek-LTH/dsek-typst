@@ -9,8 +9,8 @@
 )
 
 #let guild = (
-  "(?i)HTM-?(\d)": (sv: "Höstterminsmöte #", en: "Guild Fall Assembly #"),
-  "(?i)HTM-extra": (sv: "Extra Höstterminsmöte", en: "Extra Guild Fall Assembly"),
+  "(?i)HTM-?(\d)": (sv: "Höstterminsmöte #", en: "Guild Autumn Assembly #"),
+  "(?i)HTM-extra": (sv: "Extra Höstterminsmöte", en: "Extra Guild Autumn Assembly"),
   "(?i)HTM-val": (sv: "Valmöte", en: "Guild Election Assembly"),
   "(?i)VTM-?(\d)": (sv: "Vårterminsmöte #", en: "Guild Spring Assembly #"),
   "(?i)VTM-extra": (sv: "Extra Vårterminsmöte", en: "Extra Guild Spring Assembly"),
@@ -42,12 +42,12 @@
 #let fancy-meeting-title(meeting) = {
   let meeting = if type(meeting) == content { meeting.text } else { meeting }
   for (pattern, title) in meetings {
-    let m = meeting.match(regex(pattern))
-    if m != none {
-      let group = m.captures.at(0, default: "")
+    let match = meeting.match(regex(pattern))
+    if match != none {
+      let meeting-number = match.captures.at(0, default: "")
       return translate(
-        title.sv.replace(regex("\\#"), group),
-        title.en.replace(regex("\\#"), group),
+        title.sv.replace(regex("#"), meeting-number),
+        title.en.replace(regex("#"), meeting-number),
       )
     }
   }
