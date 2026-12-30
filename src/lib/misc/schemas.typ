@@ -34,25 +34,3 @@
 )
 
 #let authors(min: none) = z.array(author(), min: min, pre-transform: z.coerce.array)
-
-// #{
-//   let candidate-value-schema = z.array(z.content(), pre-transform: z.coerce.array)
-//
-//   let candidates = (a: "1", b: "2")
-//   let stats = (a: [0 -- 4], b: [5 -- 9])
-//
-//   candidates = z.parse(candidates, z.dictionary(()))
-//   candidates = z.parse(
-//     candidates,
-//     z.dictionary(candidates
-//       .keys()
-//       .fold((:), (acc, key) => {
-//         acc.insert(key, candidate-value-schema)
-//         acc
-//       })),
-//   )
-//
-//   stats = z.parse(stats, z.dictionary(candidates.map(_ => z.content())))
-//
-//   candidates
-// }

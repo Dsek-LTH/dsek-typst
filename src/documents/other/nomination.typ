@@ -79,9 +79,8 @@
     stats = z.parse(stats, z.dictionary(candidates.map(_ => z.content())), scope: ("stats",))
   }
 
-  // poor mans coercion
-  // i tried to get this working directly through valkyrie but this was just way easier
-  let candidates = candidates.map(names => if type(names) != array { (names,) } else { names })
+  // poor mans post-transform
+  let candidates = candidates.map(z.coerce.array.with(()))
 
   let nomination-name = translate("Valförslag", "Nomination proposal")
   show: plain-document.with(
