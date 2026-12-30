@@ -144,6 +144,10 @@
 /// Apply with `#show: protokoll.with(..)` or `#show: minutes.with(..)`.
 ///
 /// === Notes
+/// - The title automatically reflects the meeting type based on the meeting
+///   name. For example, "S03" automatically becomes "Styrelsemöte S03" / "Board
+///   meeting S03", and "HTM1" becomes "Höstterminsmöte 1" / "Guild Autumn
+///   Assembly 1". This behaviour can be overriden using the `meeting-type` parameter.
 /// - The body uses `/ Term: description` syntax where each term is an agenda item title and the
 ///   description is the item text. Inside an item, term items are formatted normally.
 /// - Items are automatically numbered as §1, §2, … and can be cross-referenced with

@@ -8,6 +8,10 @@
 /// Apply with `#show: kallelse.with(..)` or `#show: notice.with(..)`.
 ///
 /// === Notes
+/// - The title automatically reflects the meeting type based on the meeting
+///   name. For example, "S03" automatically becomes "Styrelsemöte S03" / "Board
+///   meeting S03", and "HTM1" becomes "Höstterminsmöte 1" / "Guild Autumn
+///   Assembly 1". This behaviour can be overriden using the `meeting-type` parameter.
 /// - A "Tid och plats" / "Time and location" block is automatically prepended to the body.
 /// - The body can include either free-form text or a numbered list using bracket syntax
 ///   `- [Action] Item name` similar to the `agenda` function.

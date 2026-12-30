@@ -7,6 +7,10 @@
 /// Apply with `#show: föredragningslista.with(..)` or `#show: agenda.with(..)`.
 ///
 /// === Notes
+/// - The title automatically reflects the meeting type based on the meeting
+///   name. For example, "S03" automatically becomes "Styrelsemöte S03" / "Board
+///   meeting S03", and "HTM1" becomes "Höstterminsmöte 1" / "Guild Autumn
+///   Assembly 1". This behaviour can be overriden using the `meeting-type` parameter.
 /// - The body should include a numbered list using bracket syntax: `- [Action] Item name`.
 ///   The action label (e.g. `Beslut`, `Information`) goes inside the brackets; leave the
 ///   brackets empty for no action (e.g. for OFMÖ / OFMA).
