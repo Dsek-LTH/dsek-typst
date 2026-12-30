@@ -1,4 +1,3 @@
-#import "../misc/assertions.typ": required-keys
 #import "translate.typ": translate
 
 #let followup(..decisions) = {
