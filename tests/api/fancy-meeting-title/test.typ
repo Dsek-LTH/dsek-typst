@@ -1,4 +1,4 @@
-#import "/src/lib/misc/fancy-meeting-title.typ": determine-meeting-type, fancy-meeting-title
+#import "/src/lib/misc/meeting-detection.typ": determine-meeting-type, fancy-meeting-title
 
 // Meeting type detection.
 #let types = (
