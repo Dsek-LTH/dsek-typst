@@ -1,3 +1,4 @@
+#import "../misc/layout.typ": fitted
 #import "../utils/translate.typ": translate
 
 /// Checks if a list item is on the form `[text] more text`.
@@ -56,7 +57,7 @@
 )
 
 /// Converts an item into a row in the resulting table.
-#let make-table-row(item, index, format-link) = {
+#let make-table-row(item, index, format-link, label-width) = {
   let (open, ..rest) = item.body.children
 
   assert.eq(open.text, "[")
@@ -75,15 +76,14 @@
       #set par(justify: false)
       #item-text
     ],
-    label,
+    [
+      #set par(justify: false)
+      #fitted(label, maximum: label-width)
+    ],
     [
       #set par(justify: false)
       #set text(number-type: "lining")
-      #context {
-        let links = links.map(format-link).join([, ])
-        let width = measure(links).width
-        block(width: calc.min(width, 55pt), links)
-      }
+      #fitted(links.map(format-link).join([, ]), maximum: 55pt)
     ],
   )
 }
@@ -119,7 +119,8 @@
   )
 
   v(1em)
-  context grid(
+  // A long action wraps in a quarter of the width, so the item keeps the rest.
+  layout(size => grid(
     columns: (auto, 1fr, auto, auto),
     stroke: none,
     row-gutter: (0em, 0.5em, par.leading),
@@ -134,7 +135,7 @@
     ..unstyled
       .children
       .enumerate(start: 1)
-      .map(((index, item)) => make-table-row(item, index, format-link))
+      .map(((index, item)) => make-table-row(item, index, format-link, size.width * 25%))
       .flatten(),
-  )
+  ))
 }

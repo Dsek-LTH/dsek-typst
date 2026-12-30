@@ -1,4 +1,5 @@
 #import "../misc/assertions.typ": required-keys
+#import "../misc/layout.typ": fitted
 #import "translate.typ": translate
 
 #let followup(..decisions) = {
@@ -18,10 +19,7 @@
       .pos()
       .map(x => {
         let (taget, beslut, ansvarig, redovisas) = x
-        let limit(item, max: 85pt) = context {
-          let width = measure(item).width
-          block(width: calc.min(width, max), item)
-        }
+        let limit(item) = fitted(item, maximum: 85pt)
         (limit(taget), beslut, limit(ansvarig), limit(redovisas))
       })
       .flatten(),
