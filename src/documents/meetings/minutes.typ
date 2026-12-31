@@ -21,36 +21,39 @@
   optional: true,
 )
 
-#let slots = z.array(
-  z.any(),
-  min: 1,
-  max: 3,
-  pre-transform: z.coerce.array,
-  post-transform: (self, it) => {
-    let a = it.at(0, default: none)
-    let b = it.at(1, default: none)
-    let c = it.at(2, default: none)
-    if type(b) == dictionary and c == none {
-      (a, none, b)
-    } else {
-      (a, b, c)
-    }
-  },
-)
 
-#let shape = z.tuple(
-  s.nonempty-content("must provide attendee name"),
-  s.nonempty-content("provided position name must not be empty", optional: true),
-  z.dictionary((
-    from: s.nonempty-content("provided `from` must not be empty", optional: true),
-    to: s.nonempty-content("provided `to` must not be empty", optional: true),
-  )),
-)
+#let attendees-schema = {
+  let slots = z.array(
+    z.any(),
+    min: 1,
+    max: 3,
+    pre-transform: z.coerce.array,
+    post-transform: (self, it) => {
+      let a = it.at(0, default: none)
+      let b = it.at(1, default: none)
+      let c = it.at(2, default: none)
+      if type(b) == dictionary and c == none {
+        (a, none, b)
+      } else {
+        (a, b, c)
+      }
+    },
+  )
 
-#let attendees-schema = (
-  z.array(slots) + (default: none),
-  z.array(shape),
-)
+  let shape = z.tuple(
+    s.nonempty-content("must provide attendee name"),
+    s.nonempty-content("provided position name must not be empty", optional: true),
+    z.dictionary((
+      from: s.nonempty-content("provided `from` must not be empty", optional: true),
+      to: s.nonempty-content("provided `to` must not be empty", optional: true),
+    )),
+  )
+
+  (
+    z.array(slots) + (default: none),
+    z.array(shape),
+  )
+}
 
 /// Constructs description for when a person was present at the meeting.
 #let display-presence(from, to) = context {
