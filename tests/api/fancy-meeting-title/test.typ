@@ -4,8 +4,8 @@
 #let types = (
   ("board", ("S1", "S12", "s3", [S4])),
   ("srd", ("SRD1", "SRD42", "srd7", [SRD03])),
-  ("guild", ("HTM1", "HTM-1", "htm2", "HTM-extra", "HTM-val", "VTM1", "VTM-2", "vtm3", "VTM-extra")),
-  (none, ("Unknown", "S", "SRD", "HTM", "")),
+  ("guild", ("HTM1", "HTM-1", "htm2", "HTM-extra", "HTM-val", [*HTM*-val], "VTM1", "VTM-2", "vtm3", "VTM-extra")),
+  (none, ("Unknown", "S", "SRD", "HTM", "", [#context "SRD01"], [h - t - m val])),
 )
 
 #for (expected, meetings) in types {
@@ -32,15 +32,14 @@
   "VTM-extra",
   "Unknown",
   [SRD03],
+  [h - t - m val],
 )
-
-#let meeting-code(meeting) = if type(meeting) == content { meeting.text } else { meeting }
 
 #let render-titles(lang) = {
   set text(lang: lang)
   table(
     columns: (auto, auto),
-    ..cases.map(meeting => (raw(meeting-code(meeting)), fancy-meeting-title(meeting))).flatten(),
+    ..cases.map(meeting => (meeting, fancy-meeting-title(meeting))).flatten(),
   )
 }
 
