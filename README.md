@@ -37,6 +37,7 @@ The currently available templates (along with their Swedish bindings) are:
     - [`motion`](./examples/motion.pdf?raw=true)
     - [`proposal`](./examples/proposal.pdf?raw=true) / [`proposition`](./examples/proposal.pdf?raw=true)
     - [`board-response`](./examples/board-response.pdf?raw=true) / [`styrelsens-svar`](./examples/board-response.pdf?raw=true)
+    - [`second-reading`](./examples/second-reading.pdf?raw=true) / [`andra-läsningen`](./examples/second-reading.pdf?raw=true)
     - [`consideration`](./examples/consideration.pdf?raw=true) / [`handling`](./examples/consideration.pdf?raw=true)
     - [`notice`](./examples/notice.pdf?raw=true) / [`kallelse`](./examples/notice.pdf?raw=true)
     - [`agenda`](./examples/agenda.pdf?raw=true) / [`föredragningslista`](./examples/agenda.pdf?raw=true)
@@ -55,18 +56,32 @@ Click on each template name to see an example document using that template. You 
 
 ## Changelog
 
-### v0.1.1
+### v0.2.0 (WIP)
 
 #### Changes
 
-- Added a minimum compiler version (`0.15`)
-- Changed parameters for `equal-treatment-plan` (removed `meeting`, added `year`)
-- The `meeting` parameter for `notice` is now required
+- **Breaking changes:**
+  - Removed the `strings` module
+  - Added a minimum compiler version (`0.15`)
+  - Changed parameters for `equal-treatment-plan` (removed `meeting`, added `year`)
+  - The `meeting` parameter for `notice` is now required
+  - The parameter for cover pages is now `cover-page` instead of `use-cover-page` (and now also allows for overriding the default `title`, `subtitle` and `footer` on the cover page by passing in a dict)
+- **New templates:**
+  - `second-reading` / `andra-läsningen`
+    - Same parameters as `motion` / `proposal` / `consideration` / `board-response`
+- **Other changes and improvements:**
+  - Improved auto-meeting-detection in `notice`, `agenda` and `minutes` (Guild meetings are now detected as well, e.g "HTM1" -> "Höstterminsmöte 1")
+  - Changed parameter validation to use `valkyrie`
+  - Added test suite (through `tytanic`)
+  - In the `minutes` template, the meeting chair, the meeting secretary and the reviewers can now be full `author`s instead of only names
+  - `requirements-profile` no longer shows "Meriterande" / "Merits" when the `merits` list isn't provided
 
 #### Bug fixes
 
 - Fixed code example in `README.md` not compiling
 - Fixed docstrings not rendering correctly on [typst.app](https://typst.app)
+- Fixed agenda header not repeating on new pages
+- Fixed a bug where identical links in agendas got the same label
 
 ### v0.1.0
 
