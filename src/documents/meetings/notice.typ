@@ -1,6 +1,6 @@
 #import "../plain-document.typ": plain-document
 #import "../../lib/_mod.typ": *
-#import "../../lib/utils/date.typ": format-date, format-date-verbose, format-time
+#import "../../lib/utils/date.typ": format-date, format-time
 
 /// Creates a meeting notice/summons (kallelse) document.
 ///
@@ -8,6 +8,10 @@
 /// Apply with `#show: kallelse.with(..)` or `#show: notice.with(..)`.
 ///
 /// === Notes
+/// - The title automatically reflects the meeting type based on the meeting
+///   name. For example, "S03" automatically becomes "Styrelsemöte S03" / "Board
+///   meeting S03", and "HTM1" becomes "Höstterminsmöte 1" / "Guild Autumn
+///   Assembly 1". This behaviour can be overriden using the `meeting-type` parameter.
 /// - A "Tid och plats" / "Time and location" block is automatically prepended to the body.
 /// - The body can include either free-form text or a numbered list using bracket syntax
 ///   `- [Action] Item name` similar to the `agenda` function.
@@ -60,8 +64,7 @@
 ///                                 Either a `date(...)` or a dictionary `(date: date(...), location: [...])`.
 /// - meeting-type (content, auto): The type of meeting, e.g. `"Styrelsemöte"` or `"Studierådsmöte"`.
 ///                           If set to `auto`, the meeting type is detected from the the `meeting`
-///                           parameter -- `SXX` gives "Styrelsemöte" and `SRDXX` gives "Studierådsmöte"
-///                           (where `X` is a digit).
+///                           parameter.
 /// - lang (str): The language of the document (same format as `text.lang`).
 ///               Only "sv" and "en" are supported.
 /// - date (datetime): The date at which the document was written.
@@ -85,11 +88,10 @@
   required(time, "time", fn: "notice", hint: "use the date() helper, e.g. time: date(15, 3, 2026, time: (12, 15))")
 
   let notice-name = translate("Kallelse", "Notice")
-  let meeting-time = context format-date-verbose(time)
-  let meeting-type = detect-meeting-type(meeting, meeting-type)
+  let (meeting-title, meeting-time) = apply-meeting-detection(meeting-type, meeting, time)
 
   show: plain-document.with(
-    title: [#notice-name #translate("till", "for") #meeting-type #meeting, #meeting-time],
+    title: [#notice-name #translate("till", "for") #meeting-title, #meeting-time],
     date: date,
     lang: lang,
     meeting: meeting,

@@ -1,6 +1,5 @@
 #import "../plain-document.typ": plain-document
 #import "../../lib/_mod.typ": *
-#import "../../lib/utils/date.typ": format-date
 
 /// Parses an entry in the attendance list into an array of name, position and presence.
 #let parse-attendance-entry(entry)  = {
@@ -145,6 +144,10 @@
 /// Apply with `#show: protokoll.with(..)` or `#show: minutes.with(..)`.
 ///
 /// === Notes
+/// - The title automatically reflects the meeting type based on the meeting
+///   name. For example, "S03" automatically becomes "Styrelsemöte S03" / "Board
+///   meeting S03", and "HTM1" becomes "Höstterminsmöte 1" / "Guild Autumn
+///   Assembly 1". This behaviour can be overriden using the `meeting-type` parameter.
 /// - The body uses `/ Term: description` syntax where each term is an agenda item title and the
 ///   description is the item text. Inside an item, term items are formatted normally.
 /// - Items are automatically numbered as §1, §2, … and can be cross-referenced with
@@ -216,8 +219,7 @@
 /// - reviewers (array): Optional minute reviewers, shown in the signature block.
 /// - meeting-type (content, auto): The type of meeting, e.g. `"Styrelsemöte"` or `"Studierådsmöte"`.
 ///                                 If set to `auto`, the meeting type is detected from the the `meeting`
-///                                 parameter -- `SXX` gives "Styrelsemöte" and `SRDXX` gives "Studierådsmöte"
-///                                 (where `X` is a digit).
+///                                 parameter.
 /// - attested (bool): Shows "OJUSTERAT"/"UNATTESTED" watermark when `false`.
 /// - lang (str): The language of the document (same format as `text.lang`).
 ///               Only "sv" and "en" are supported.
@@ -260,12 +262,11 @@
 
   let reviewers = parse-reviewers(reviewers)
   let minutes-name = translate("Protokoll", "Meeting minutes")
-  let meeting-time = context format-date(date)
-  let meeting-type = detect-meeting-type(meeting, meeting-type)
+  let (meeting-title, meeting-time) = apply-meeting-detection(meeting-type, meeting, date)
 
   show terms: minutes-fmt
   show: plain-document.with(
-    title: [#minutes-name #translate("för", "of") #meeting-type #meeting, #meeting-time],
+    title: [#minutes-name #translate("för", "of") #meeting-title, #meeting-time],
     doc-type: minutes-name,
     meeting: meeting,
     lang: lang,

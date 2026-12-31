@@ -1,6 +1,5 @@
 #import "../plain-document.typ": plain-document
 #import "../../lib/_mod.typ": *
-#import "../../lib/utils/date.typ": format-date-verbose
 
 /// Creates an agenda (föredragningslista) document.
 ///
@@ -8,6 +7,10 @@
 /// Apply with `#show: föredragningslista.with(..)` or `#show: agenda.with(..)`.
 ///
 /// === Notes
+/// - The title automatically reflects the meeting type based on the meeting
+///   name. For example, "S03" automatically becomes "Styrelsemöte S03" / "Board
+///   meeting S03", and "HTM1" becomes "Höstterminsmöte 1" / "Guild Autumn
+///   Assembly 1". This behaviour can be overriden using the `meeting-type` parameter.
 /// - The body should include a numbered list using bracket syntax: `- [Action] Item name`.
 ///   The action label (e.g. `Beslut`, `Information`) goes inside the brackets; leave the
 ///   brackets empty for no action (e.g. for OFMÖ / OFMA).
@@ -45,8 +48,7 @@
 /// - time (datetime): Meeting date and time. Use `date()`, e.g. `date(15, 3, 2025, time: (13, 0))`.
 /// - meeting-type (content, auto): The type of meeting, e.g. `"Styrelsemöte"` or `"Studierådsmöte"`.
 ///                                 If set to `auto`, the meeting type is detected from the the `meeting`
-///                                 parameter -- `SXX` gives "Styrelsemöte" and `SRDXX` gives "Studierådsmöte"
-///                                 (where `X` is a digit).
+///                                 parameter.
 /// - authors (array): Signatories. Each signatory dict must have at least the key `name`, optionally `message`, `position` and `signature`.
 /// - lang (str): The language of the document (same format as `text.lang`).
 ///               Only "sv" and "en" are supported.
@@ -67,11 +69,10 @@
   required(meeting, "meeting", fn: "agenda", hint: "short meeting identifier, e.g. meeting: \"HTM1\"")
 
   let agenda-name = translate("Föredragningslista", "Agenda")
-  let meeting-time = context format-date-verbose(time)
-  let meeting-type = detect-meeting-type(meeting, meeting-type)
+  let (meeting-title, meeting-time) = apply-meeting-detection(meeting-type, meeting, time)
 
   show: plain-document.with(
-    title: [#agenda-name #translate("för", "for") #meeting-type #meeting, #meeting-time],
+    title: [#agenda-name #translate("för", "for") #meeting-title, #meeting-time],
     date: date,
     lang: lang,
     meeting: meeting,
