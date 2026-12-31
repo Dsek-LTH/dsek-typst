@@ -2,10 +2,7 @@
 
 #import "/src/lib.typ": *
 
-#show: agenda.with(
-  time: date(6, 7, 1337, time: (13, 37)),
-  meeting: "SRD42",
-)
+#show list: fmt.agenda-fmt
 
 - [Decision] Approval of Agenda
   + #link("https://www.dsek.se/documents?type=SRD-meeting")[TEST]
