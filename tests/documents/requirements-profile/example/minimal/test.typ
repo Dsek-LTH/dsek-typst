@@ -1,3 +1,3 @@
 #import "/src/lib.typ": *
 
-#show: requirements-profile.with(position: "", requirements: (""))
+#show: requirements-profile.with(position: "", requirements: ())

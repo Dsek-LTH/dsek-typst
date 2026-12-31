@@ -51,13 +51,14 @@
   summary: none,
   purpose: none,
   scope: none,
-  history: (),
+  history: none,
   date: datetime.today(),
   lang: "sv",
   use-cover-page: false,
   body,
 ) = {
-  required(subject, "subject", fn: "guideline")
+  subject = z.parse(subject, z.content(), scope: ("subject",))
+  use-cover-page = z.parse(use-cover-page, z.boolean(), scope: ("use-cover-page",))
   let guideline-name = translate("Riktlinje", "Guideline")
 
   governing-document(

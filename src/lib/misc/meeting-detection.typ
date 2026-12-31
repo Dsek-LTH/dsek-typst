@@ -1,4 +1,6 @@
 #import "../utils/translate.typ": translate
+#import "schemas.typ": z
+#import "text.typ": to-text
 #import "../utils/date.typ": format-date-verbose
 
 #let board = (
@@ -19,13 +21,15 @@
 
 #let meetings = board + srd + guild
 
+#let meeting-schema = z.content(post-transform: (_, it) => to-text(it))
+
 /// Returns the type of the meeting for a meeting code.
 ///
 /// - meeting (str, content): Meeting code, e.g. `"HTM2"`.
 ///
 /// -> str
 #let determine-meeting-type(meeting) = {
-  let meeting = if type(meeting) == content { meeting.text } else { meeting }
+  meeting = z.parse(meeting, meeting-schema)
   for (meeting-type, patterns) in ("board": board, "srd": srd, "guild": guild) {
     for pattern in patterns.keys() {
       if meeting.match(regex(pattern)) != none {
@@ -41,7 +45,7 @@
 ///
 /// -> content
 #let fancy-meeting-title(meeting) = {
-  let meeting = if type(meeting) == content { meeting.text } else { meeting }
+  meeting = z.parse(meeting, meeting-schema)
   for (pattern, title) in meetings {
     let match = meeting.match(regex(pattern))
     if match != none {

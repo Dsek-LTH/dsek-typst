@@ -1,4 +1,4 @@
-set default-list := true
+set default-list
 set quiet
 
 template_documentation := "docs/templates-docs.typ"
@@ -28,41 +28,42 @@ compile-source-files:
     #!/bin/sh
     set -e
 
-    for file in $(find {{source_directory}} -name '*.typ'); do
+    for file in $(find {{ source_directory }} -name '*.typ'); do
         just compile-source-file "$file"
     done
 
 # Make sure the documentation compiles
 [private]
 compile-documentation:
-    just compile-source-file '{{template_documentation}}'
+    just compile-source-file '{{ template_documentation }}'
 
 # Make sure a specific source file compiles
 [private]
 compile-source-file file:
-    echo 'Compiling {{file}}...'
-    just compile '{{file}}' -
+    echo 'Compiling {{ file }}...'
+    just compile '{{ file }}' -
 
 # Compile a file, with an optional output
 [private]
 compile input output='':
     typst compile \
         --root . \
-        --font-path '{{font_directory}}' \
-        '{{input}}' {{output}} \
+        --font-path '{{ font_directory }}' \
+        '{{ input }}' {{ output }} \
         > /dev/null
 
 # Run some (or all) tytanic tests
 tytanic *tests:
     tt run \
-        --font-path '{{font_directory}}' \
-        -- {{tests}}
+        --no-fail-fast \
+        --font-path '{{ font_directory }}' \
+        -- {{ tests }}
 
 # Bless the output of some (or all) tests
 bless *tests:
     tt update \
-        --font-path '{{font_directory}}' \
-        -- {{tests}}
+        --font-path '{{ font_directory }}' \
+        -- {{ tests }}
 
 # Update the examples from the tests
 update-examples: copy-examples build-examples
@@ -90,17 +91,17 @@ build-examples:
     #!/bin/sh
     set -e
 
-    for file in {{examples}}; do
+    for file in {{ examples }}; do
         just build-example "$file"
     done
 
 # Compile an example in the root examples directory to a tracked PDF
 [private]
 build-example example:
-    echo 'Building the {{file_stem(example)}} example...'
-    just compile '{{example}}' '{{example_directory / file_stem(example)}}'.pdf
+    echo 'Building the {{ file_stem(example) }} example...'
+    just compile '{{ example }}' '{{ example_directory / file_stem(example) }}'.pdf
 
 # Update the documentation
 update-documentation:
-    echo 'Building the {{template_documentation}} documentation...'
-    just compile '{{template_documentation}}'
+    echo 'Building the {{ template_documentation }} documentation...'
+    just compile '{{ template_documentation }}'

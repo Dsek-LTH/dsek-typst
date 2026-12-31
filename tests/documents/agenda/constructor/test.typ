@@ -1,16 +1,58 @@
 #import "/src/lib.typ": *
 
-#assert.eq(
-  catch(() => agenda[]),
-  "assertion failed: agenda: missing required argument `time`\n  hint: use the date() helper, e.g. time: date(15, 3, 2026, time: (12, 15))",
+// Missing required arguments.
+#assert-panic(
+  () => agenda(meeting: "htm1")[],
+  message: "time should be required",
 )
 
-#assert.eq(
-  catch(() => agenda(time: datetime.today())[]),
-  "assertion failed: agenda: missing required argument `meeting`\n  hint: short meeting identifier, e.g. meeting: \"HTM1\"",
+#assert-panic(
+  () => agenda(time: datetime.today())[],
+  message: "meeting should be required",
 )
 
+// Malformed arguments.
+#assert-panic(
+  () => agenda(meeting: "htm1", time: "not a date")[],
+  message: "time must be a valid date",
+)
+
+#assert-panic(
+  () => agenda(
+    meeting: "htm1",
+    time: datetime.today(),
+    authors: ((namn: "Truls Teknolog"),),
+  )[],
+  message: "author dicts require a `name` key",
+)
+
+// Valid inputs.
 #let _ = agenda(
   time: datetime.today(),
   meeting: "htm1",
 )[]
+
+#let _ = agenda(
+  time: date(15, 3, 2026, time: (17, 15)),
+  meeting: "HTM1",
+  authors: (
+    (name: "Truls Teknolog", position: "Talman"),
+    (name: "Trula Teknolog", message: "För styrelsen"),
+  ),
+)[]
+
+// Author shorthand forms.
+#let _ = agenda(
+  time: date(15, 3, 2026, time: (17, 15)),
+  meeting: "HTM1",
+  authors: "Truls Teknolog",
+)[]
+
+#let _ = agenda(
+  time: date(15, 3, 2026, time: (17, 15)),
+  meeting: "HTM1",
+  authors: ([Truls Teknolog], [Trula Teknolog]),
+)[]
+
+// Empty meeting and explicit empty authors are allowed override values.
+#let _ = agenda(time: datetime.today(), meeting: "", authors: ())[]

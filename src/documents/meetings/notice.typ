@@ -1,6 +1,16 @@
 #import "../plain-document.typ": plain-document
+#import "../../lib/_mod.typ": schemas as s
 #import "../../lib/_mod.typ": *
 #import "../../lib/utils/date.typ": format-date, format-time
+
+#let adjournment-schema = z.dictionary(
+  (
+    date: z.date(),
+    location: z.content(),
+  ),
+  pre-transform: z.coerce.dictionary(it => (date: it, location: [])),
+  optional: true,
+)
 
 /// Creates a meeting notice/summons (kallelse) document.
 ///
@@ -73,19 +83,22 @@
 /// -> content
 #let notice(
   meeting: none,
-  authors: (),
   time: none,
   location: none,
   adjournment: none,
+  authors: none,
   meeting-type: auto,
   lang: "sv",
   date: datetime.today(),
   body,
 ) = {
-  required(meeting, "meeting", fn: "notice", hint: "short meeting identifier, e.g. meeting: \"HTM1\"")
-  required(location, "location", fn: "notice", hint: "meeting venue, e.g. location: [E:1124]")
-  required(authors, "authors", fn: "notice", hint: "list of author dicts, e.g. authors: ((name: \"Truls Teknolog\"),)")
-  required(time, "time", fn: "notice", hint: "use the date() helper, e.g. time: date(15, 3, 2026, time: (12, 15))")
+  meeting = z.parse(meeting, z.content(), scope: ("meeting",))
+  time = z.parse(time, z.date(), scope: ("time",))
+  authors = z.parse(authors, s.authors(min: 1), scope: ("authors",))
+  location = z.parse(location, z.content(), scope: ("location",))
+  adjournment = z.parse(adjournment, adjournment-schema, scope: ("adjournment",))
+
+  z.parse(meeting-type, z.content(optional: true), scope: ("meeting-type",))
 
   let notice-name = translate("Kallelse", "Notice")
   let (meeting-title, meeting-time) = apply-meeting-detection(meeting-type, meeting, time)
@@ -126,33 +139,16 @@
   )
 
   if adjournment != none {
-    let hint = "use either a single `date(...)` or a dictionary `(date: date(...), location: [...])`"
-
     date-and-time.push([*#translate("Ajourneringsdag", "Adjournment day")*:])
-    date-and-time.push({
-      if type(adjournment) == datetime {
-        format-date-and-time(adjournment)
-      } else if type(adjournment) == dictionary {
-        required-keys(
-          adjournment,
-          ("date", "location"),
-          hint: hint,
-        )
-        [
-          #format-date-and-time(adjournment.date)
+    date-and-time.push(
+      [
+        #format-date-and-time(adjournment.date)
+        #if adjournment.location != [] [
           #context translate-str("i", "in")
           #adjournment.location
         ]
-      } else {
-        assert(false, message: hint)
-      }
-    })
-
-    //   if type(adjournment) == datetime {
-    //   date-fmt(adjournment)
-    // } else [
-    //   #adjournment
-    // ])
+      ],
+    )
   }
 
   grid(

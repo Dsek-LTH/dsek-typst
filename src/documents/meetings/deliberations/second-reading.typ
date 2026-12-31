@@ -43,7 +43,7 @@
 #let second-reading(
   title: none,
   meeting: none,
-  authors: (),
+  authors: none,
   lang: "sv",
   date: datetime.today(),
   body,

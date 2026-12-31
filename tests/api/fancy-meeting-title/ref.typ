@@ -2,7 +2,7 @@
   set text(lang: lang)
   table(
     columns: (auto, auto),
-    ..rows.map(((input, output)) => (raw(input), output)).flatten(),
+    ..rows.flatten()
   )
 }
 
@@ -24,6 +24,7 @@
   ("VTM-extra", "Extra Vårterminsmöte"),
   ("Unknown", "Unknown"),
   ("SRD03", "Studierådsmöte SRD03"),
+  ("h - t - m val", "h - t - m val"),
 )
 
 #let en = (
@@ -44,6 +45,7 @@
   ("VTM-extra", "Extra Guild Spring Assembly"),
   ("Unknown", "Unknown"),
   ("SRD03", "Student Council meeting SRD03"),
+  ("h - t - m val", "h - t - m val"),
 )
 
 = Svenska

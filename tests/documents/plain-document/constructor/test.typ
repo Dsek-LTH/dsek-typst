@@ -1,11 +1,47 @@
 #import "/src/lib.typ": *
+#import "/tests/support.typ": assert-panic-with
 
-#assert.eq(
-  catch(() => plain-document[]),
-  "assertion failed: no title set",
+// Missing required arguments.
+#assert-panic(
+  () => plain-document[],
+  message: "title should be required",
 )
 
-#assert.eq(
-  catch(() => plain-document(title: "lipu lawa", lang: "tok")[]),
-  "assertion failed: language `tok` is not supported",
+// Malformed arguments.
+#assert-panic(
+  () => plain-document(title: "lipu lawa", lang: "tok")[],
+  message: "lang must be sv or en",
 )
+
+#assert-panic(
+  () => plain-document(title: "lipu lawa", date: "not a date")[],
+  message: "date must be a valid datetime",
+)
+
+#assert-panic(
+  () => plain-document(title: "lipu lawa", use-cover-page: "yes")[],
+  message: "use-cover-page must be a boolean",
+)
+
+#assert-panic(
+  () => plain-document(title: "lipu lawa", doc-type: 5)[],
+  message: "doc-type must be content or a string",
+)
+
+// User-facing validation messages.
+#assert-panic-with(
+  () => plain-document(title: "lipu lawa", lang: "tok")[],
+  "lang",
+  "tok",
+)
+
+// Valid inputs.
+#let _ = plain-document(title: "lipu lawa")[]
+#let _ = plain-document(
+  title: [Test],
+  meeting: "HTM1",
+  doc-type: "Policy",
+  lang: "en",
+  date: datetime(year: 2026, month: 3, day: 15),
+  use-cover-page: true,
+)[]

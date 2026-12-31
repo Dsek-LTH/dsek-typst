@@ -1,4 +1,5 @@
 #import "../plain-document.typ": plain-document
+#import "../../lib/_mod.typ": schemas as s
 #import "../../lib/_mod.typ": *
 
 /// Creates an agenda (föredragningslista) document.
@@ -59,14 +60,17 @@
 #let agenda(
   meeting: none,
   time: none,
+  authors: none,
   meeting-type: auto,
-  authors: (),
   date: datetime.today(),
   lang: "sv",
   body,
 ) = {
-  required(time, "time", fn: "agenda", hint: "use the date() helper, e.g. time: date(15, 3, 2026, time: (12, 15))")
-  required(meeting, "meeting", fn: "agenda", hint: "short meeting identifier, e.g. meeting: \"HTM1\"")
+  meeting = z.parse(meeting, z.content(), scope: ("meeting",))
+  time = z.parse(time, z.date(), scope: ("time",))
+  authors = z.parse(authors, s.authors(), scope: ("authors",))
+
+  z.parse(meeting-type, z.content(optional: true), scope: ("meeting-type",))
 
   let agenda-name = translate("Föredragningslista", "Agenda")
   let (meeting-title, meeting-time) = apply-meeting-detection(meeting-type, meeting, time)
