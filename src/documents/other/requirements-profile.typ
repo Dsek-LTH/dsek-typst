@@ -55,7 +55,7 @@
 /// Ordförande leder sektionens styrelse och representerar sektionen utåt.
 /// ```
 ///
-/// - position (str, content): The position title, e.g. `"Vice ordförande"` or `strings.medalj.mdlm`.
+/// - position (str, content): The position title, e.g. `"Vice ordförande"`
 /// - requirements (array): Mandatory requirements (strings or content).
 /// - merits (array): Meritorious qualifications.
 /// - mandate (dictionary, auto): Mandate period as `(from: datetime, to: datetime)`.
