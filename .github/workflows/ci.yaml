@@ -21,4 +21,4 @@ jobs:
         with:
           tool: tytanic@0.4.1
 
-      - run: just test
+      - run: just test --all
