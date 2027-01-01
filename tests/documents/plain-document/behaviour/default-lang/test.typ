@@ -1,3 +1,3 @@
 #import "/src/lib.typ": *
 
-#plain-document(title: "Test")[]
+#plain-document(title: "Test", doc-type: "doc")[]
