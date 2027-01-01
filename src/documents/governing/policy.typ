@@ -1,4 +1,5 @@
 #import "governing-document.typ": governing-document
+#import "../../lib/_mod.typ": schemas as s
 #import "../../lib/_mod.typ": *
 
 /// Creates a policy document.
@@ -45,7 +46,8 @@
 /// - lang (str): The language of the document (same format as `text.lang`).
 ///               Only "sv" and "en" are supported.
 /// - date (datetime): The date at which the document was written.
-/// - use-cover-page (bool): Whether to render the title on a separate cover page instead of a heading.
+/// - cover-page (bool, dict): Whether to render the title on a separate cover page instead of a heading.
+///                            Use `true` for default, or override specific values using `(title: content, subtitle: content, footer: content)`
 /// - body (content): The body of the document.
 ///
 /// -> content
@@ -57,15 +59,15 @@
   history: none,
   date: datetime.today(),
   lang: "sv",
-  use-cover-page: false,
+  cover-page: false,
   body,
 ) = {
   subject = z.parse(subject, z.content(), scope: ("subject",))
-  use-cover-page = z.parse(use-cover-page, z.boolean(), scope: ("use-cover-page",))
+
   let policy-name = "Policy"
 
   governing-document(
-    title: if use-cover-page { subject } else [#policy-name #translate("för", "for") #subject],
+    title: [#policy-name #translate("för", "for") #subject],
     summary: summary,
     purpose: purpose,
     scope: scope,
@@ -73,7 +75,7 @@
     date: date,
     lang: lang,
     doc-type: policy-name,
-    use-cover-page: use-cover-page,
+    cover-page: cover-page,
     body,
   )
 }

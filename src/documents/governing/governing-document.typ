@@ -31,7 +31,8 @@
 ///               Only "sv" and "en" are supported.
 /// - date (datetime): The date at which the document was written.
 /// - doc-type (str): Document "type" label, shown in the page header.
-/// - use-cover-page (bool): Whether to render the title on a separate cover page instead of a heading.
+/// - cover-page (bool, dict): Whether to render the title on a separate cover page instead of a heading.
+///                            Use `true` for default, or override specific values using `(title: content, subtitle: content, footer: content)`
 /// - body (content): The body of the document.
 ///
 /// -> content
@@ -44,13 +45,19 @@
   date: datetime.today(),
   lang: "sv",
   doc-type: "",
-  use-cover-page: false,
+  cover-page: false,
   body,
 ) = {
   summary = z.parse(summary, z.content(), scope: ("summary",))
   purpose = z.parse(purpose, z.content(), scope: ("purpose",))
   scope = z.parse(scope, z.content(), scope: ("scope",))
   history = z.parse(history, history-schema, ctx: z.z-ctx(strict: true), scope: ("history",))
+  cover-page = z.parse(
+    cover-page,
+    s.cover-page-schema,
+    ctx: s.cover-page-ctx,
+    scope: ("cover-page",),
+  )
 
   show: plain-document.with(
     title: title,
@@ -58,7 +65,7 @@
     meeting: history.last().meeting,
     date: date,
     lang: lang,
-    use-cover-page: use-cover-page,
+    cover-page: cover-page,
   )
 
   context [= #translate-str("Översikt", "Overview")]

@@ -61,7 +61,7 @@
     date: date,
     lang: lang,
     doc-type: strategic-goals-name,
-    use-cover-page: true,
+    cover-page: true,
     body,
   )
 }

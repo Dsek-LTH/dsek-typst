@@ -73,8 +73,14 @@
   [#current_page (#last_page)]
 }
 
-#let cover-page(title, date) = page[
+#let build-cover-page(cfg, date) = page[
   // might as well make it fancy, yknow
+  #let defaults = (
+    title: context document.title,
+    subtitle: context translate-str("D-sektionen inom TLTH", "The D-guild within TLTH"),
+    footer: [#translate("Organisationsnummer", "Company registration number"): 845003-2878],
+  )
+
   #place(bottom + right, dy: 125pt, dx: 125pt)[
     #box(scale(150%, graphics.dsek-logo))
   ]
@@ -88,12 +94,12 @@
   ]
   #place(horizon, dy: -15em)[
     #set text(weight: "bold", font: "TeX Gyre Heros", number-type: "lining")
-    #text(size: 2em, title) \
+    #text(size: 2em, cfg.at("title", default: defaults.title)) \
 
-    #text(size: 1.5em, guild-name)
+    #text(size: 1.5em, cfg.at("subtitle", default: defaults.subtitle))
   ]
   #place(dy: -2em, bottom, text(size: 13pt, weight: "bold", font: serif)[
-    #translate("Organisationsnummer", "Company registration number"): 845003-2878
+    #cfg.at("footer", default: defaults.footer)
   ])
   #place(bottom, text(size: 13pt, font: serif)[
     #context format-date(date)
@@ -120,7 +126,8 @@
 /// - lang (str): The language of the document (same format as `text.lang`).
 ///               Only "sv" and "en" are supported.
 /// - date (datetime): The date at which the document was written.
-/// - use-cover-page (boolean): Whether to display the document title on a separate cover page instead of as a non-numbered heading
+/// - cover-page (bool, dictionary): Whether to render the title on a separate cover page instead of a heading.
+///                                  Use `true` for default, or override specific values using `(title: content, subtitle: content, footer: content)`
 /// - body (content): The body of the document.
 ///
 /// -> content
@@ -130,7 +137,7 @@
   doc-type: "",
   lang: "sv",
   date: datetime.today(),
-  use-cover-page: false,
+  cover-page: false,
   body,
 ) = {
   title = z.parse(title, z.content(), scope: ("title",))
@@ -138,7 +145,12 @@
   doc-type = z.parse(doc-type, z.content(), scope: ("doc-type",))
   lang = z.parse(lang, s.lang(), scope: ("lang",))
   date = z.parse(date, z.date(), scope: ("date",))
-  use-cover-page = z.parse(use-cover-page, z.boolean(), scope: ("use-cover-page",))
+  cover-page = z.parse(
+    cover-page,
+    s.cover-page-schema,
+    ctx: s.cover-page-ctx,
+    scope: ("cover-page",),
+  )
 
   set document(
     title: title,
@@ -196,8 +208,8 @@
     justify: true,
   )
 
-  if use-cover-page {
-    cover-page(title, date)
+  if cover-page.enabled {
+    build-cover-page(cover-page, date)
   }
 
   set page(
@@ -208,7 +220,7 @@
     margin: (x: horizontal-margin, top: top-margin, bottom: bottom-margin),
   )
 
-  if use-cover-page {
+  if cover-page.enabled {
     page(outline(depth: 2))
   }
 
@@ -216,7 +228,7 @@
   set enum(spacing: paragraph-spacing, indent: 1em)
   set terms(spacing: paragraph-spacing)
 
-  if not use-cover-page {
+  if not cover-page.enabled {
     std.title()
     v(1em)
   }
