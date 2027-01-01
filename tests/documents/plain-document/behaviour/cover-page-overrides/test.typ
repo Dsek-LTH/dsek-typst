@@ -2,6 +2,7 @@
 
 #show: plain-document.with(
   title: "Document title",
+  doc-type: "Document",
   cover-page: (
     title: [Cover title],
     subtitle: [Cover subtitle],

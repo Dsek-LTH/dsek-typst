@@ -1,7 +1,7 @@
 #import "../plain-document.typ": plain-document
 #import "../../lib/_mod.typ": schemas as s
 #import "../../lib/_mod.typ": *
-#import "../../lib/utils/date.typ": format-date, format-time
+#import "../../lib/utils/date.typ": format-date-verbose, format-time
 
 #let adjournment-schema = z.dictionary(
   (
@@ -121,7 +121,7 @@
   v(0.5em)
 
   let format-date-and-time(time) = context {
-    let day = format-date(time)
+    let day = format-date-verbose(time)
     let time = format-time(time)
 
     [

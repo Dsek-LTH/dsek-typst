@@ -1,7 +1,7 @@
 #import "../utils/translate.typ": translate
 #import "schemas.typ": z
 #import "text.typ": to-text
-#import "../utils/date.typ": format-date-verbose
+#import "../utils/date.typ": format-date
 
 #let board = (
   "(?i)S(\d+)": (sv: "Styrelsemöte S#", en: "Board meeting S#"),
@@ -76,7 +76,7 @@
   let meeting-time = if meeting-type == auto and determine-meeting-type(meeting) == "guild" {
     time.year()
   } else {
-    context format-date-verbose(time)
+    context format-date(time)
   }
 
   (meeting-title, meeting-time)

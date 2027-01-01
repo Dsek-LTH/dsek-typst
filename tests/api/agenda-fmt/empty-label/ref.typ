@@ -1,10 +1,6 @@
 #import "/src/lib.typ": *
 
-#show: agenda.with(
-  time: datetime.today(),
-  meeting: "htm1",
-  lang: "en"
-)
+#show list: fmt.agenda-fmt
 
 - [] Empty
 - [] Less empty

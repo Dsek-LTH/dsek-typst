@@ -199,8 +199,7 @@
 ///
 /// - meeting (str, content): The meeting for which the document was written, e.g. `"HTM1"`.
 /// - attendees (array): Attendee list. Each entry is a `name` string/content,
-///                      or a 2-element `(name, position)` array. Positions can be entered manually or taken
-///                      from the `strings` module.
+///                      or a 2-element `(name, position)` array.
 /// - chair (content): Meeting chair, shown in the signature block.
 /// - secretary (content): Meeting secretary, shown in the signature block.
 /// - reviewers (array): Optional minute reviewers, shown in the signature block.

@@ -121,8 +121,8 @@
 /// the content.
 ///
 /// - title (str, content): The title of the document.
-/// - meeting (str, content): The meeting for which the document was written, e.g. `"HTM1"`.
 /// - doc-type (str): Document "type" label, shown in the page header.
+/// - meeting (str, content): The meeting for which the document was written, e.g. `"HTM1"`.
 /// - lang (str): The language of the document (same format as `text.lang`).
 ///               Only "sv" and "en" are supported.
 /// - date (datetime): The date at which the document was written.
@@ -133,8 +133,8 @@
 /// -> content
 #let plain-document(
   title: none,
+  doc-type: none,
   meeting: none,
-  doc-type: "",
   lang: "sv",
   date: datetime.today(),
   cover-page: false,
