@@ -63,7 +63,7 @@
     doc-type: plan-name,
     date: date,
     lang: lang,
-    use-cover-page: true,
+    cover-page: true,
   )
 
   [= #translate("Översikt", "Overview")]

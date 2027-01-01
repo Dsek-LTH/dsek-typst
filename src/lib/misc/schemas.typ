@@ -1,5 +1,5 @@
 #import "@preview/valkyrie:0.2.2" as z
-#import "../utils/translate.typ": translate
+#import "../utils/translate.typ": translate, translate-str
 
 #let lang() = z.string(
   assertions: (
@@ -34,3 +34,18 @@
 )
 
 #let authors(min: none) = z.array(author(), min: min, pre-transform: z.coerce.array)
+
+#let cover-page-ctx = z.z-ctx(strict: true, remove-optional-none: true)
+
+#let cover-page-schema = z.dictionary(
+  default: (enabled: false),
+  pre-transform: z.coerce.dictionary(it => (
+    enabled: it,
+  )),
+  (
+    enabled: z.boolean(optional: true, default: true),
+    title: z.any(optional: true),
+    subtitle: z.content(optional: true),
+    footer: z.content(optional: true),
+  ),
+)

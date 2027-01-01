@@ -19,8 +19,8 @@
 )
 
 #assert-panic(
-  () => plain-document(title: "lipu lawa", use-cover-page: "yes")[],
-  message: "use-cover-page must be a boolean",
+  () => plain-document(title: "lipu lawa", cover-page: "yes")[],
+  message: "cover-page must be a boolean or dict",
 )
 
 #assert-panic(
@@ -43,5 +43,5 @@
   doc-type: "Policy",
   lang: "en",
   date: datetime(year: 2026, month: 3, day: 15),
-  use-cover-page: true,
+  cover-page: true,
 )[]

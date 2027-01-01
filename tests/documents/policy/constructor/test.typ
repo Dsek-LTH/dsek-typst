@@ -19,9 +19,9 @@
     purpose: "Vi vill ha pengar",
     scope: "Skattmästeriet",
     history: ((meeting: "HTM1", change: "Antagen", who: "Styrelsen"),),
-    use-cover-page: "yes",
+    cover-page: "yes",
   )[],
-  message: "use-cover-page must be a boolean",
+  message: "cover-page must be a boolean",
 )
 
 // Valid inputs.
@@ -39,5 +39,5 @@
   purpose: "Vi vill ha pengar",
   scope: "Skattmästeriet",
   history: ((meeting: "HTM1", change: "Antagen", who: "Styrelsen"),),
-  use-cover-page: true,
+  cover-page: true,
 )[]

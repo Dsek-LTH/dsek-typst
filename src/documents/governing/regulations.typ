@@ -45,7 +45,7 @@
     lang: lang,
     date: date,
     doc-type: regulations-name,
-    use-cover-page: true,
+    cover-page: true,
   )
 
   show list: resolutions.with(enumerate: false)

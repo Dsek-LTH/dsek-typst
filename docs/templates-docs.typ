@@ -1,11 +1,11 @@
-#import "@preview/dsek:0.1.0": *
+#import "../src/lib.typ": *
 #import "@preview/tidy:0.4.3"
 
 #show: plain-document.with(
   title: [Documentation for `dsek`],
   doc-type: "Documentation",
   lang: "en",
-  use-cover-page: true,
+  cover-page: true,
 )
 
 #let document-module(path, name) = {
